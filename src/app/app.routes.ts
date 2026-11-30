@@ -91,6 +91,13 @@ export const routes: Routes = [
       import('./pages/application-status').then((m) => m.ApplicationStatus),
   },
   {
+    path: 'administrador/pagos-comisiones',
+    canActivate: [roleGuard],
+    data: { roles: ['administrador'] },
+    loadComponent: () =>
+      import('./pages/admin/admin-income').then((m) => m.AdminIncomePage),
+  },
+  {
     path: '**',
     loadComponent: () => import('./pages/message').then((m) => m.Message),
     data: {

@@ -1,0 +1,58 @@
+.income-page { display: grid; min-width: 0; gap: 1rem; color: #172b45; }
+h1, h2, p, dl, dd { margin: 0; }
+h1 { font-size: 1.75rem; }
+h2 { font-size: 1rem; }
+.muted, small { color: #53677f; }
+.muted { margin-top: 0.25rem; }
+
+.card {
+  min-width: 0;
+  border: 1px solid #dce5ee;
+  border-radius: 0.8rem;
+  background: #fff;
+}
+
+.filters, .totals {
+  display: grid;
+  gap: 0.8rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+}
+
+.filters { align-items: end; padding: 1rem; }
+.filters label { display: grid; min-width: 0; gap: 0.35rem; font-size: 0.85rem; font-weight: 650; }
+
+input, select, button {
+  box-sizing: border-box;
+  min-height: 2.5rem;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid #cad7e5;
+  border-radius: 0.55rem;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+}
+
+input, select { width: 100%; min-width: 0; }
+button { cursor: pointer; }
+button:disabled { opacity: 0.55; cursor: default; }
+:focus-visible { outline: 2px solid #29496c; outline-offset: 2px; }
+.primary { border-color: #bb3c1b; background: #bb3c1b; color: #fff; }
+.actions, .pagination { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.filter-feedback { grid-column: 1 / -1; color: #922d20; }
+.feedback button, .filter-feedback button { margin-top: 0.5rem; }
+
+.metric, .feedback, .table-heading, .pagination { padding: 1rem; }
+.metric dt { font-size: 0.85rem; }
+.metric dd { margin-top: 0.35rem; font-size: 1.15rem; font-weight: 750; }
+.metric--pending { background: #fff4e6; }
+.table-scroll { overflow-x: auto; }
+
+table { width: 100%; border-collapse: collapse; white-space: nowrap; }
+th, td { padding: 0.75rem; border-top: 1px solid #e8edf3; text-align: start; font-size: 0.85rem; }
+thead th { background: #f4f7fa; }
+small { display: block; margin-top: 0.2rem; }
+
+.badge { padding: 0.2rem 0.5rem; border-radius: 999px; background: #e5f7ed; color: #176040; }
+.badge.pending { background: #fff1d7; color: #795100; }
+.pagination { justify-content: space-between; align-items: center; }
+

@@ -35,7 +35,13 @@ import { SessionService } from '../auth/session.service';
 
           <span class="nav-disabled"><span aria-hidden="true">♙</span> Proveedores</span>
           <span class="nav-disabled"><span aria-hidden="true">♧</span> Clientes</span>
-          <span class="nav-disabled"><span aria-hidden="true">$</span> Pagos y comisiones</span>
+          <a
+            routerLink="/administrador/pagos-comisiones"
+            routerLinkActive="active"
+            ariaCurrentWhenActive="page"
+          >
+            <span aria-hidden="true">$</span> Pagos y comisiones
+          </a>
           <span class="nav-disabled"><span aria-hidden="true">◇</span> Adeudos</span>
           <a routerLink="/administrador/categorias" routerLinkActive="active"><span aria-hidden="true">⌑</span> Categorías</a>
           <span class="nav-disabled"><span aria-hidden="true">◉</span> Patrocinados</span>
