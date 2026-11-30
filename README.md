@@ -254,3 +254,63 @@ Los avisos de reportes se incorporan con la bandeja de soporte en Sprint 6.
 ```powershell
 pnpm.cmd test --watch=false
 ```
+
+## Pagos y comisiones de la plataforma (FRONTENDAN-15)
+
+En **Administración → Pagos y comisiones**, la ruta
+`/administrador/pagos-comisiones` muestra los pagos confirmados por servicio.
+Cada fila indica el servicio, el pago, la sucursal, la fecha, los importes
+bruto y neto, la comisión y los estados de liquidación y comisión.
+
+Se puede filtrar por periodo, proveedor y estado de comisión. El periodo usa
+la fecha del registro de ingreso en UTC y el filtro incluye el día final.
+Los totales corresponden al conjunto filtrado, incluidas las demás páginas.
+
+### Integración con API-38
+
+La vista consulta `GET /api/admin/income`. Al seleccionar un proveedor, Angular
+obtiene los locales de su expediente aprobado mediante la API de
+Verificaciones. Consulta los ingresos de cada local, combina los resultados
+y pagina el conjunto. Si un proveedor tiene negocios en expedientes
+separados, cada expediente aparece como una opción.
+
+La tarjeta **Comisión pendiente** incluye los pagos en efectivo cuya comisión
+sigue pendiente y puede incluir transferencias. El listado de ingresos no
+expone el medio de pago por fila.
+
+### Verificación
+
+```powershell
+pnpm.cmd test --watch=false
+```
+
+Las pruebas unitarias simulan las respuestas de las API y cubren los filtros,
+la combinación de locales, los totales, la paginación y los errores de consulta.
+
+Para verificar la integración local, selecciona un expediente con al menos dos
+locales y pagos confirmados. Aplica un periodo y verifica que la tabla solo
+incluya pagos de esos locales. Con más de 20 resultados, cambia de página y
+comprueba que los totales se mantengan. Para probar la comisión en efectivo,
+usa un pago de prueba cuyo medio y estado ya conozcas.
+
+## Bandeja de reportes de soporte (FRONTENDAN-17)
+
+En `/soporte`, el personal de Soporte puede consultar los reportes y usar **Tomar reporte** para asignárselos. En **Administración → Reportes de soporte** (`/administrador/reportes-soporte`), el administrador puede asignar un reporte abierto ingresando el ID de una cuenta activa de Soporte.
+
+La bandeja permite filtrar por estado, prioridad y categoría, además de buscar por folio. Al aplicar filtros, la consulta vuelve a la primera página. **Limpiar** restablece los filtros y **Actualizar** vuelve a consultar la página actual.
+
+### Integración con API-40 y API-41
+
+- `GET /api/support/inbox` consulta los reportes con `type=reporte`, filtros y paginación.
+- `POST /api/support/inbox/:id/assign` recibe `{}` cuando Soporte toma un reporte y `{"assigned_to":"12"}` cuando Administración lo asigna a la cuenta con ID `12`.
+- Mientras la bandeja está abierta, Angular busca cada 30 segundos reportes creados desde la apertura. Esta consulta es independiente de los filtros de la tabla. Al seleccionar un aviso, la bandeja limpia los filtros y busca el folio correspondiente. Los avisos revisados se recuerdan durante esa visita a la bandeja.
+
+### Verificación
+
+```powershell
+pnpm.cmd test --watch=false --include=src/app/pages/support/support-inbox.spec.ts
+```
+
+Las pruebas cubren los parámetros de consulta, la autoasignación, la validación y el envío del ID al asignar desde Administración, y la búsqueda por folio al abrir un aviso.
+
+Para verificar la integración local, usa una cuenta de Administración, una cuenta activa de Soporte y tres reportes de prueba. Toma el primero como Soporte y asigna el segundo como Administrador. Para el tercero, deja la bandeja abierta con un filtro que lo excluya y después créalo mediante `POST /api/reports`, con una cuenta participante en un servicio que ya tenga técnico asignado. Espera el siguiente ciclo de 30 segundos y comprueba que al abrir el aviso aparezca el reporte en la tabla.

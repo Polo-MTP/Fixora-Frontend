@@ -1,0 +1,78 @@
+:host {
+  display: block;
+  min-width: 0;
+  padding: clamp(1rem, 3vw, 2rem);
+  background: #f4f7fa;
+  color: #172b45;
+}
+
+.inbox { display: grid; gap: 1rem; min-width: 0; }
+h1, h2, p { margin: 0; }
+h1 { font-size: 1.7rem; }
+h2 { font-size: 1rem; }
+.heading p, small { color: #526781; }
+
+.heading, .pagination, .actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .65rem;
+}
+
+.heading, .pagination { justify-content: space-between; }
+
+.card {
+  min-width: 0;
+  background: #fff;
+  border: 1px solid #dce5ee;
+  border-radius: .8rem;
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr));
+  align-items: end;
+  gap: .7rem;
+  padding: 1rem;
+}
+
+label { display: grid; gap: .3rem; font-size: .85rem; font-weight: 650; }
+
+input, select, button {
+  min-height: 2.5rem;
+  min-width: 0;
+  padding: .4rem .7rem;
+  border: 1px solid #c9d6e4;
+  border-radius: .55rem;
+  color: inherit;
+  background: #fff;
+  font: inherit;
+}
+
+button { cursor: pointer; }
+button:disabled { opacity: .55; cursor: default; }
+.primary { color: #fff; background: #bb3c1b; border-color: #bb3c1b; }
+:focus-visible { outline: 2px solid #29496c; outline-offset: 2px; }
+
+.feedback, .assignment, .notices, .pagination { padding: .9rem 1rem; }
+.assignment { display: grid; gap: .7rem; }
+.notices { background: #fff3e6; }
+.notices ul { display: flex; flex-wrap: wrap; gap: .5rem; margin: .65rem 0 0; padding: 0; list-style: none; }
+.error { color: #a12621; }
+
+.table-scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td {
+  padding: .7rem .8rem;
+  border-bottom: 1px solid #e8edf3;
+  text-align: start;
+  font-size: .85rem;
+}
+
+thead { background: #edf2f7; }
+small { display: block; margin-top: .25rem; }
+.description { max-width: 30ch; font-weight: 400; overflow-wrap: anywhere; }
+
+.badge { display: inline-block; border-radius: 999px; padding: .2rem .55rem; background: #edf2f7; }
+.badge.urgent { background: #feefed; color: #a12621; }
+

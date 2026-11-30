@@ -46,6 +46,13 @@ import { SessionService } from '../auth/session.service';
           <a routerLink="/administrador/categorias" routerLinkActive="active"><span aria-hidden="true">⌑</span> Categorías</a>
           <span class="nav-disabled"><span aria-hidden="true">◉</span> Patrocinados</span>
           <a routerLink="/administrador/equipo" routerLinkActive="active"><span aria-hidden="true">♙</span> Equipo</a>
+          <a
+            routerLink="/administrador/reportes-soporte"
+            routerLinkActive="active"
+            ariaCurrentWhenActive="page"
+          >
+            Reportes de soporte
+          </a>
           <span class="nav-disabled"><span aria-hidden="true">⚙</span> Configuración</span>
           <span class="nav-disabled"><span aria-hidden="true">◷</span> Bitácora</span>
         </nav>
