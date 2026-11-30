@@ -57,7 +57,7 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/admin/staff-create').then(m => m.StaffCreate),
   },
 
-  ...(['cliente', 'proveedor', 'gerente', 'empleado', 'soporte'] as const).map((role) => ({
+  ...(['cliente', 'proveedor', 'gerente', 'empleado'] as const).map((role) => ({
     path: role,
     data: { roles: [role] },
     canActivate: [roleGuard],
@@ -96,6 +96,21 @@ export const routes: Routes = [
     data: { roles: ['administrador'] },
     loadComponent: () =>
       import('./pages/admin/admin-income').then((m) => m.AdminIncomePage),
+  },
+  {
+    path: 'soporte',
+    pathMatch: 'full',
+    canActivate: [roleGuard],
+    data: { roles: ['soporte'] },
+    loadComponent: () =>
+      import('./pages/support/support-workspace').then((m) => m.SupportWorkspace),
+  },
+  {
+    path: 'administrador/reportes-soporte',
+    canActivate: [roleGuard],
+    data: { roles: ['administrador'], assignmentMode: 'admin' },
+    loadComponent: () =>
+      import('./pages/admin/admin-support-inbox').then((m) => m.AdminSupportInbox),
   },
   {
     path: '**',
