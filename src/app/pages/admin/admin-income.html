@@ -1,0 +1,155 @@
+<app-admin-shell>
+  <section class="income-page" aria-labelledby="income-title">
+    <header>
+      <h1 id="income-title">Pagos y comisiones</h1>
+      <p class="muted">Consulta los pagos confirmados por servicio y su estado de liquidación.</p>
+    </header>
+
+    <form class="card filters" (ngSubmit)="applyFilters()">
+      <label>
+        Desde
+        <input type="date" name="from" [(ngModel)]="filters.from" [disabled]="loading()" />
+      </label>
+
+      <label>
+        Hasta
+        <input type="date" name="to" [(ngModel)]="filters.to" [disabled]="loading()" />
+      </label>
+
+      <label>
+        Proveedor
+        <select
+          name="provider"
+          [(ngModel)]="filters.applicationId"
+          [disabled]="loading() || providersLoading() || !!providersError()"
+        >
+          <option value="">{{ providersLoading() ? 'Cargando proveedores…' : 'Todos' }}</option>
+          @for (provider of providers(); track provider.id) {
+            <option [value]="provider.id">
+              {{ provider.business_name }} · {{ provider.manager_name }} · {{ provider.email }}
+            </option>
+          }
+        </select>
+      </label>
+
+      <label>
+        Estado de comisión
+        <select name="commissionStatus" [(ngModel)]="filters.commissionStatus" [disabled]="loading()">
+          <option value="">Todas</option>
+          <option value="pendiente">Pendiente</option>
+          <option value="pagada">Pagada</option>
+        </select>
+      </label>
+
+      <div class="actions">
+        <button type="submit" class="primary" [disabled]="loading()">Aplicar filtros</button>
+        <button type="button" [disabled]="loading()" (click)="clearFilters()">Limpiar</button>
+      </div>
+
+      @if (providersError(); as message) {
+        <div class="filter-feedback">
+          <p role="alert">{{ message }}</p>
+          <button type="button" (click)="loadProviders()">Reintentar proveedores</button>
+        </div>
+      }
+
+      @if (filterError(); as message) {
+        <p class="filter-feedback" role="alert">{{ message }}</p>
+      }
+    </form>
+
+    @if (loading()) {
+      <p class="card feedback" role="status">Cargando pagos…</p>
+    } @else if (error(); as message) {
+      <div class="card feedback">
+        <p role="alert">{{ message }}</p>
+        <button type="button" (click)="retry()">Reintentar</button>
+      </div>
+    } @else if (result(); as payments) {
+      <dl class="totals" aria-label="Totales de los filtros aplicados">
+        <div class="card metric">
+          <dt>Importe bruto</dt>
+          <dd>{{ payments.totals.gross_amount | currency: 'MXN' : 'code' }}</dd>
+        </div>
+        <div class="card metric">
+          <dt>Comisión total</dt>
+          <dd>{{ payments.totals.commission_amount | currency: 'MXN' : 'code' }}</dd>
+        </div>
+        <div class="card metric">
+          <dt>Importe neto</dt>
+          <dd>{{ payments.totals.net_amount | currency: 'MXN' : 'code' }}</dd>
+        </div>
+        <div class="card metric metric--pending">
+          <dt>Comisión pendiente</dt>
+          <dd>{{ payments.totals.commission_pending | currency: 'MXN' : 'code' }}</dd>
+        </div>
+      </dl>
+
+      <section class="card" aria-labelledby="payments-title">
+        <header class="table-heading">
+          <h2 id="payments-title">Pagos por servicio</h2>
+          <p class="muted">{{ payments.pagination.total }} registros</p>
+        </header>
+
+        @if (payments.data.length) {
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Tabla de pagos">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Servicio y pago</th>
+                  <th scope="col">Sucursal</th>
+                  <th scope="col">Fecha</th>
+                  <th scope="col">Bruto</th>
+                  <th scope="col">Comisión</th>
+                  <th scope="col">Neto</th>
+                  <th scope="col">Liquidación</th>
+                  <th scope="col">Estado de comisión</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of payments.data; track row.id) {
+                  <tr>
+                    <th scope="row">
+                      Servicio #{{ row.request_id }}
+                      <small>Pago #{{ row.payment_id }}</small>
+                    </th>
+                    <td>{{ row.branch_name }}</td>
+                    <td>{{ row.created_at | date: 'dd/MM/yyyy' : 'UTC' }}</td>
+                    <td>{{ row.gross_amount | currency: row.currency : 'code' }}</td>
+                    <td>{{ row.commission_amount | currency: row.currency : 'code' }}</td>
+                    <td>{{ row.net_amount | currency: row.currency : 'code' }}</td>
+                    <td>
+                      <span class="badge" [class.pending]="row.status === 'pendiente'">
+                        {{ row.status === 'liquidado' ? 'Liquidado' : 'Pendiente' }}
+                      </span>
+                    </td>
+                    <td>
+                      <span class="badge" [class.pending]="row.commission_status === 'pendiente'">
+                        {{ row.commission_status === 'pagada' ? 'Pagada' : 'Pendiente' }}
+                      </span>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+          <nav class="pagination" aria-label="Paginación de pagos">
+            <span>Página {{ payments.pagination.page }} de {{ payments.pagination.total_pages }}</span>
+            <div class="actions">
+              <button type="button"
+                [disabled]="payments.pagination.page <= 1"
+                (click)="changePage(payments.pagination.page - 1)">Anterior</button>
+              <button type="button"
+                [disabled]="payments.pagination.page >= payments.pagination.total_pages"
+                (click)="changePage(payments.pagination.page + 1)">Siguiente</button>
+            </div>
+          </nav>
+        } @else {
+          <p class="feedback">No hay pagos para los filtros seleccionados.</p>
+        }
+      </section>
+    }
+  </section>
+</app-admin-shell>
+
