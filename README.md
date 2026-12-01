@@ -293,6 +293,14 @@ incluya pagos de esos locales. Con más de 20 resultados, cambia de página y
 comprueba que los totales se mantengan. Para probar la comisión en efectivo,
 usa un pago de prueba cuyo medio y estado ya conozcas.
 
+## Tablero de estadísticas (FRONTENDAN-20)
+
+En `/administrador`, el resumen consulta `GET /api/admin/dashboard` y conserva los avisos de solicitudes de proveedor. Los filtros `from` y `to` son fechas inclusivas en `America/Mexico_City`; sin fechas, la API usa los últimos 30 días. Con una sola fecha se completa un periodo de 30 días y el máximo es de 366 días.
+
+El tablero distingue las métricas del periodo (servicios creados por estado actual, emergencias, solicitudes recibidas, reportes creados y comisiones de los pagos) de las métricas actuales globales (proveedores por revisar, documentos pendientes, reportes abiertos y comisiones por cobrar de cualquier fecha). Los importes se muestran en MXN. Se retiraron las cifras y los gráficos ilustrativos; los estados sin servicios aparecen en cero.
+
+Hay estados de carga y error con reintento. Al fallar una actualización se ocultan las cifras anteriores para no presentarlas como actuales. Las pruebas cubren el contrato de consulta, fechas, actualización asíncrona, ausencia de servicios y errores. Para contrastar con una API local, compara el mismo `from` y `to` con la respuesta de `/api/admin/dashboard`; el pendiente global puede superar al del periodo.
+
 ## Bandeja de reportes de soporte (FRONTENDAN-17)
 
 En `/soporte`, el personal de Soporte puede consultar los reportes y usar **Tomar reporte** para asignárselos. En **Administración → Reportes de soporte** (`/administrador/reportes-soporte`), el administrador puede asignar un reporte abierto ingresando el ID de una cuenta activa de Soporte.
