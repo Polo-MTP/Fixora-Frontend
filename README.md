@@ -314,3 +314,15 @@ pnpm.cmd test --watch=false --include=src/app/pages/support/support-inbox.spec.t
 Las pruebas cubren los parámetros de consulta, la autoasignación, la validación y el envío del ID al asignar desde Administración, y la búsqueda por folio al abrir un aviso.
 
 Para verificar la integración local, usa una cuenta de Administración, una cuenta activa de Soporte y tres reportes de prueba. Toma el primero como Soporte y asigna el segundo como Administrador. Para el tercero, deja la bandeja abierta con un filtro que lo excluya y después créalo mediante `POST /api/reports`, con una cuenta participante en un servicio que ya tenga técnico asignado. Espera el siguiente ciclo de 30 segundos y comprueba que al abrir el aviso aparezca el reporte en la tabla.
+
+## Sanciones y marcas (FRONTENDAN-19)
+
+- Administración: `/administrador/sanciones`. Soporte: `/soporte/sanciones`.
+- La acción **Sanciones** de la bandeja abre la pantalla con el ID del reporte. También puede consultarse un ID manualmente; `GET /api/reports/:id` identifica al usuario señalado antes de confirmar.
+- `GET /api/sanctions` consulta por usuario, tipo y estado, con paginación de 20 registros. Por defecto se muestran las vigentes.
+- `POST /api/sanctions` envía el reporte, el usuario señalado, el tipo, el motivo y, cuando corresponda, `ends_at` en UTC. La restricción temporal requiere una fecha futura de hasta 365 días; las marcas pueden no vencer.
+- `POST /api/sanctions/:id/lift` retira una sanción vigente con un motivo. Aplicar y retirar requieren confirmación y motivos de 5 a 1000 caracteres. Los errores de permisos, duplicidad, vencimiento y discrepancia del reporte se muestran desde la API.
+
+La restricción temporal impide nuevas solicitudes del cliente; las marcas son avisos de reputación, no cambios del estado global de la cuenta. Las fechas se muestran y capturan en hora local. El servidor conserva la autoridad sobre permisos y vigencia.
+
+Para probar con datos locales de prueba, abre un reporte con usuario señalado, aplica una marca, comprueba el filtro **Vigente** y retírala con motivo. Luego comprueba el filtro **Retirada**. No se modifican datos reales en las pruebas unitarias.
