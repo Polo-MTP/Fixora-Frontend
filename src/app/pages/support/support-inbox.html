@@ -147,6 +147,7 @@
                     } @else {
                       <span>Cerrado</span>
                     }
+                    <a [routerLink]="isAdmin ? '/administrador/sanciones' : '/soporte/sanciones'" [queryParams]="{ reportId: report.id }">Sanciones</a>
                   </td>
                 </tr>
               }

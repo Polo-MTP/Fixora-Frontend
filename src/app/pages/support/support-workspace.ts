@@ -38,10 +38,7 @@ import { SupportInbox } from './support-inbox';
             Reportes
           </span>
 
-          <span class="nav-item unavailable" role="link" aria-disabled="true">
-            <span class="nav-icon" aria-hidden="true">⌕</span>
-            Buscar usuario
-          </span>
+          <a class="nav-item" routerLink="/soporte/sanciones">Sanciones y marcas</a>
         </nav>
 
         <footer>

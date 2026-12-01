@@ -53,6 +53,7 @@ import { SessionService } from '../auth/session.service';
           >
             Reportes de soporte
           </a>
+          <a routerLink="/administrador/sanciones" routerLinkActive="active" ariaCurrentWhenActive="page">Sanciones y marcas</a>
           <span class="nav-disabled"><span aria-hidden="true">⚙</span> Configuración</span>
           <span class="nav-disabled"><span aria-hidden="true">◷</span> Bitácora</span>
         </nav>
@@ -87,6 +88,8 @@ import { SessionService } from '../auth/session.service';
     }
 
     .sidebar {
+      box-sizing: border-box;
+      overflow-y: auto;
       position: sticky;
       top: 0;
       display: flex;
