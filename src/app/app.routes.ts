@@ -119,6 +119,18 @@ export const routes: Routes = [
     ],
   },
   {
+    path: 'administrador/sanciones',
+    canActivate: [roleGuard],
+    data: { roles: ['administrador'] },
+    loadComponent: () => import('./pages/admin/sanctions').then(m => m.Sanctions),
+  },
+  {
+    path: 'soporte/sanciones',
+    canActivate: [roleGuard],
+    data: { roles: ['soporte'] },
+    loadComponent: () => import('./pages/admin/sanctions').then(m => m.Sanctions),
+  },
+  {
     path: 'administrador/reportes-soporte',
     canActivate: [roleGuard],
     data: { roles: ['administrador'] },

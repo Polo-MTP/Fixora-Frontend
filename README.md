@@ -293,6 +293,14 @@ incluya pagos de esos locales. Con más de 20 resultados, cambia de página y
 comprueba que los totales se mantengan. Para probar la comisión en efectivo,
 usa un pago de prueba cuyo medio y estado ya conozcas.
 
+## Tablero de estadísticas (FRONTENDAN-20)
+
+En `/administrador`, el resumen consulta `GET /api/admin/dashboard` y conserva los avisos de solicitudes de proveedor. Los filtros `from` y `to` son fechas inclusivas en `America/Mexico_City`; sin fechas, la API usa los últimos 30 días. Con una sola fecha se completa un periodo de 30 días y el máximo es de 366 días.
+
+El tablero distingue las métricas del periodo (servicios creados por estado actual, emergencias, solicitudes recibidas, reportes creados y comisiones de los pagos) de las métricas actuales globales (proveedores por revisar, documentos pendientes, reportes abiertos y comisiones por cobrar de cualquier fecha). Los importes se muestran en MXN. Se retiraron las cifras y los gráficos ilustrativos; los estados sin servicios aparecen en cero.
+
+Hay estados de carga y error con reintento. Al fallar una actualización se ocultan las cifras anteriores para no presentarlas como actuales. Las pruebas cubren el contrato de consulta, fechas, actualización asíncrona, ausencia de servicios y errores. Para contrastar con una API local, compara el mismo `from` y `to` con la respuesta de `/api/admin/dashboard`; el pendiente global puede superar al del periodo.
+
 ## Bandeja de reportes de soporte (FRONTENDAN-17)
 
 En `/soporte`, el personal de Soporte puede consultar los reportes y usar **Tomar reporte** para asignárselos. En **Administración → Reportes de soporte** (`/administrador/reportes-soporte`), el administrador puede asignar un reporte abierto ingresando el ID de una cuenta activa de Soporte.
@@ -340,3 +348,14 @@ pnpm.cmd test --watch=false --include=src/app/pages/support/support-case.spec.ts
 Las pruebas simulan las respuestas HTTP y cubren la carga del reporte y su historial, el reintento del historial, las notas internas, el paso a revisión, la resolución y el rechazo.
 
 Para verificar la integración local, abre un reporte vinculado a un servicio con actividad desde los paneles de Soporte y Administración. Revisa los eventos disponibles y abre una evidencia. Guarda una nota interna, pasa el reporte a revisión y resuélvelo con **Sin sanción** y un motivo de prueba. Recarga y comprueba que la decisión y la bitácora se mantengan. Usa un segundo reporte abierto para probar el rechazo con motivo.
+## Sanciones y marcas (FRONTENDAN-19)
+
+- Administración: `/administrador/sanciones`. Soporte: `/soporte/sanciones`.
+- La acción **Sanciones** de la bandeja abre la pantalla con el ID del reporte. También puede consultarse un ID manualmente; `GET /api/reports/:id` identifica al usuario señalado antes de confirmar.
+- `GET /api/sanctions` consulta por usuario, tipo y estado, con paginación de 20 registros. Por defecto se muestran las vigentes.
+- `POST /api/sanctions` envía el reporte, el usuario señalado, el tipo, el motivo y, cuando corresponda, `ends_at` en UTC. La restricción temporal requiere una fecha futura de hasta 365 días; las marcas pueden no vencer.
+- `POST /api/sanctions/:id/lift` retira una sanción vigente con un motivo. Aplicar y retirar requieren confirmación y motivos de 5 a 1000 caracteres. Los errores de permisos, duplicidad, vencimiento y discrepancia del reporte se muestran desde la API.
+
+La restricción temporal impide nuevas solicitudes del cliente; las marcas son avisos de reputación, no cambios del estado global de la cuenta. Las fechas se muestran y capturan en hora local. El servidor conserva la autoridad sobre permisos y vigencia.
+
+Para probar con datos locales de prueba, abre un reporte con usuario señalado, aplica una marca, comprueba el filtro **Vigente** y retírala con motivo. Luego comprueba el filtro **Retirada**. No se modifican datos reales en las pruebas unitarias.
