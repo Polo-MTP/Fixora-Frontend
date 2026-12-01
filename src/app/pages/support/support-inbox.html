@@ -140,13 +140,20 @@
                     {{ report.assigned_to?.name || (report.assigned_to ? 'ID ' + report.assigned_to.id : 'Sin asignar') }}
                   </td>
                   <td>
-                    @if (report.status !== 'resuelto' && report.status !== 'rechazado') {
-                      <button type="button" [disabled]="saving()" (click)="startAssignment(report)">
-                        {{ isAdmin ? 'Asignar' : 'Tomar reporte' }}
-                      </button>
-                    } @else {
-                      <span>Cerrado</span>
-                    }
+                    <div class="actions">
+                      <a [routerLink]="isAdmin
+                          ? ['/administrador/reportes-soporte', report.id]
+                          : ['/soporte/reportes', report.id]">
+                        Ver detalle
+                      </a>
+                      @if (report.status !== 'resuelto' && report.status !== 'rechazado') {
+                        <button type="button" [disabled]="saving()" (click)="startAssignment(report)">
+                          {{ isAdmin ? 'Asignar' : 'Tomar reporte' }}
+                        </button>
+                      } @else {
+                        <span>Cerrado</span>
+                      }
+                    </div>
                   </td>
                 </tr>
               }

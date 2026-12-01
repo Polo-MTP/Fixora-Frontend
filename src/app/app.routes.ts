@@ -99,18 +99,46 @@ export const routes: Routes = [
   },
   {
     path: 'soporte',
-    pathMatch: 'full',
     canActivate: [roleGuard],
     data: { roles: ['soporte'] },
     loadComponent: () =>
       import('./pages/support/support-workspace').then((m) => m.SupportWorkspace),
+    children: [
+      {
+        path: '',
+        pathMatch: 'full',
+        loadComponent: () =>
+          import('./pages/support/support-inbox').then((m) => m.SupportInbox),
+      },
+      {
+        path: 'reportes/:reportId',
+        data: { backUrl: '/soporte' },
+        loadComponent: () =>
+          import('./pages/support/support-case').then((m) => m.SupportCase),
+      },
+    ],
   },
   {
     path: 'administrador/reportes-soporte',
     canActivate: [roleGuard],
-    data: { roles: ['administrador'], assignmentMode: 'admin' },
+    data: { roles: ['administrador'] },
     loadComponent: () =>
       import('./pages/admin/admin-support-inbox').then((m) => m.AdminSupportInbox),
+    children: [
+      {
+        path: '',
+        pathMatch: 'full',
+        data: { assignmentMode: 'admin' },
+        loadComponent: () =>
+          import('./pages/support/support-inbox').then((m) => m.SupportInbox),
+      },
+      {
+        path: ':reportId',
+        data: { backUrl: '/administrador/reportes-soporte' },
+        loadComponent: () =>
+          import('./pages/support/support-case').then((m) => m.SupportCase),
+      },
+    ],
   },
   {
     path: '**',

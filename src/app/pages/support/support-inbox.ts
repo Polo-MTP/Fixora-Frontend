@@ -3,7 +3,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { EMPTY, catchError, exhaustMap, finalize, timer } from 'rxjs';
 
 import {
@@ -18,7 +18,7 @@ import {
 
 @Component({
   selector: 'app-support-inbox',
-  imports: [FormsModule, DatePipe, KeyValuePipe],
+  imports: [FormsModule, DatePipe, KeyValuePipe, RouterLink],
   templateUrl: './support-inbox.html',
   styleUrl: './support-inbox.css',
 })
