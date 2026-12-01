@@ -1,7 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, provideRouter } from '@angular/router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { InboxResult, SupportReport } from '../../support/support-inbox-api';
@@ -36,6 +36,7 @@ describe('SupportInbox', () => {
       imports: [SupportInbox],
       providers: [
         provideHttpClient(),
+        provideRouter([]),
         provideHttpClientTesting(),
         {
           provide: ActivatedRoute,
@@ -58,6 +59,14 @@ describe('SupportInbox', () => {
   }
 
   afterEach(() => vi.useRealTimers());
+
+  it('enlaza las sanciones con el reporte para cada rol', () => {
+    const { fixture, http } = setup('admin');
+    fixture.detectChanges();
+    const link = fixture.nativeElement.querySelector('a');
+    expect(link.getAttribute('href')).toBe('/administrador/sanciones?reportId=41');
+    http.verify();
+  });
 
   it('envía los filtros al servidor y vuelve a la primera página', () => {
     const { component, http } = setup();

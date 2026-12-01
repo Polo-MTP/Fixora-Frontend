@@ -72,6 +72,7 @@ th, td {
 thead { background: #edf2f7; }
 small { display: block; margin-top: .25rem; }
 .description { max-width: 30ch; font-weight: 400; overflow-wrap: anywhere; }
+td a { display: inline-block; margin: .4rem 0 0 .5rem; color: #29496c; font-weight: 700; }
 
 .badge { display: inline-block; border-radius: 999px; padding: .2rem .55rem; background: #edf2f7; }
 .badge.urgent { background: #feefed; color: #a12621; }
