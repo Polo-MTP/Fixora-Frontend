@@ -1,11 +1,10 @@
 import { Component, inject } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { Router, RouterLink, RouterOutlet } from '@angular/router';
 
 import { AuthApi } from '../../auth/auth-api';
-import { SupportInbox } from './support-inbox';
 
 @Component({
-  imports: [RouterLink, SupportInbox],
+  imports: [RouterLink, RouterOutlet],
   template: `
     <div class="workspace">
       <aside class="sidebar" aria-label="Panel de Soporte">
@@ -51,7 +50,7 @@ import { SupportInbox } from './support-inbox';
       </aside>
 
       <section class="content" aria-label="Bandeja de reportes">
-        <app-support-inbox />
+        <router-outlet />
       </section>
     </div>
   `,

@@ -323,6 +323,31 @@ Las pruebas cubren los parámetros de consulta, la autoasignación, la validaci�
 
 Para verificar la integración local, usa una cuenta de Administración, una cuenta activa de Soporte y tres reportes de prueba. Toma el primero como Soporte y asigna el segundo como Administrador. Para el tercero, deja la bandeja abierta con un filtro que lo excluya y después créalo mediante `POST /api/reports`, con una cuenta participante en un servicio que ya tenga técnico asignado. Espera el siguiente ciclo de 30 segundos y comprueba que al abrir el aviso aparezca el reporte en la tabla.
 
+## Detalle del servicio e historial auditable (FRONTENDAN-18)
+
+Desde la bandeja de reportes, **Ver detalle** abre el caso en `/soporte/reportes/:reportId` para Soporte o `/administrador/reportes-soporte/:reportId` para Administración. **Volver a la bandeja** regresa al panel correspondiente.
+
+El detalle muestra el estado y la prioridad del reporte, su responsable, las evidencias adjuntas y la bitácora. Cuando el reporte tiene un servicio asociado, también muestra los participantes, los tiempos de atención, los puntos de ubicación con coordenadas y distancias, y la línea de tiempo. En ella aparecen los cambios de estado, los motivos de cancelación, los mensajes de chat, los pagos y las evidencias que devuelve la API.
+
+### Integración con API-40 y API-41
+
+- `GET /api/reports/:id` carga el reporte, sus evidencias y la bitácora.
+- `GET /api/support/service-requests/:id/timeline` consulta el historial usando el ID del servicio asociado.
+- `POST /api/reports/:id/comments` registra un comentario. **Nota interna** está marcada por defecto y limita su visibilidad al personal autorizado.
+- `POST /api/reports/:id/status` permite pasar un reporte pendiente a revisión o rechazar un reporte abierto con un motivo.
+- `POST /api/support/inbox/:id/resolve` resuelve un reporte abierto con un tipo de resolución y un motivo.
+
+La acción **Escalar al Administrador** aparece deshabilitada y queda pendiente de integración con la API.
+
+### Verificación
+
+```powershell
+pnpm.cmd test --watch=false --include=src/app/pages/support/support-case.spec.ts
+```
+
+Las pruebas simulan las respuestas HTTP y cubren la carga del reporte y su historial, el reintento del historial, las notas internas, el paso a revisión, la resolución y el rechazo.
+
+Para verificar la integración local, abre un reporte vinculado a un servicio con actividad desde los paneles de Soporte y Administración. Revisa los eventos disponibles y abre una evidencia. Guarda una nota interna, pasa el reporte a revisión y resuélvelo con **Sin sanción** y un motivo de prueba. Recarga y comprueba que la decisión y la bitácora se mantengan. Usa un segundo reporte abierto para probar el rechazo con motivo.
 ## Sanciones y marcas (FRONTENDAN-19)
 
 - Administración: `/administrador/sanciones`. Soporte: `/soporte/sanciones`.

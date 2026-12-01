@@ -1,13 +1,13 @@
 import { Component } from '@angular/core';
+import { RouterOutlet } from '@angular/router';
 
 import { AdminShell } from '../../admin/admin-shell';
-import { SupportInbox } from '../support/support-inbox';
 
 @Component({
-  imports: [AdminShell, SupportInbox],
+  imports: [AdminShell, RouterOutlet],
   template: `
     <app-admin-shell>
-      <app-support-inbox />
+      <router-outlet />
     </app-admin-shell>
   `,
 })
