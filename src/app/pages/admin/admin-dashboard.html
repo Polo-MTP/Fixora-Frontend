@@ -1,0 +1,175 @@
+<app-admin-shell>
+  <section class="dashboard" aria-labelledby="dashboard-title">
+    <header class="heading">
+      <div>
+        <p class="eyebrow">Panel de administración</p>
+        <h1 id="dashboard-title">Resumen de Fixora</h1>
+        <p class="muted">Proveedores, servicios, reportes y comisiones.</p>
+      </div>
+      <div class="actions">
+        <button type="button" class="secondary" (click)="refresh()" [disabled]="loading()">
+          Actualizar</button
+        ><app-supplier-notices />
+      </div>
+    </header>
+    <form class="card period-form" (ngSubmit)="applyPeriod()" aria-label="Periodo de estadísticas">
+      <fieldset class="filters" [disabled]="loading()">
+        <label>Desde<input name="from" type="date" [(ngModel)]="filters.from" /></label>
+        <label>Hasta<input name="to" type="date" [(ngModel)]="filters.to" /></label>
+        <button type="submit">Aplicar periodo</button
+        ><button type="button" class="secondary" (click)="resetPeriod()">Últimos 30 días</button>
+      </fieldset>
+      <p class="muted">Máximo 366 días. Con una sola fecha, el periodo se completa a 30 días.</p>
+      @if (filterError()) {
+        <p class="error" role="alert">{{ filterError() }}</p>
+      }
+    </form>
+    @if (loading()) {
+      <p class="notice" role="status">Cargando estadísticas del panel…</p>
+    } @else if (error()) {
+      <div class="card">
+        <p class="error" role="alert">{{ error() }}</p>
+        <button type="button" (click)="refresh()">Reintentar</button>
+      </div>
+    } @else if (summary(); as data) {
+      <p class="period-label">
+        Periodo:
+        <strong
+          >{{ data.period.from | date: 'dd/MM/yyyy' : 'UTC' }} al
+          {{ data.period.to | date: 'dd/MM/yyyy' : 'UTC' }}</strong
+        >
+        · {{ data.period.timezone }}
+      </p>
+      <p class="muted">
+        Actualizado a las {{ updatedAt() | date: 'HH:mm:ss' }} (hora local). Los indicadores «Ahora»
+        incluyen todo lo pendiente, sin limitarse al periodo.
+      </p>
+      <div class="metrics" aria-label="Indicadores principales">
+        <article class="metric">
+          <span class="scope">Ahora</span>
+          <h2>Proveedores por aprobar</h2>
+          <strong>{{ data.suppliers.pending_review }}</strong
+          ><a routerLink="/administrador/verificaciones">Consultar solicitudes</a>
+        </article>
+        <article class="metric">
+          <span class="scope">Periodo</span>
+          <h2>Servicios creados</h2>
+          <strong>{{ data.services.total }}</strong>
+          <p>{{ data.services.emergencies }} emergencias</p>
+        </article>
+        <article class="metric">
+          <span class="scope">Ahora</span>
+          <h2>Reportes abiertos</h2>
+          <strong>{{ data.reports.open }}</strong
+          ><a routerLink="/administrador/reportes-soporte">Ir a soporte</a>
+        </article>
+        <article class="metric metric--dark">
+          <span class="scope">Periodo</span>
+          <h2>Comisiones generadas</h2>
+          <strong>{{
+            data.commissions.commission_amount | currency: 'MXN' : 'symbol-narrow' : '1.2-2'
+          }}</strong>
+          <p>MXN · {{ data.commissions.payments }} pagos</p>
+        </article>
+      </div>
+
+      <div class="details">
+        <section class="card" aria-labelledby="services-title">
+          <h2 id="services-title">Servicios por estado</h2>
+          <p class="muted">Estado actual de los servicios creados en el periodo.</p>
+          @if (data.services.total === 0) {
+            <p>No se registraron servicios en este periodo.</p>
+          }
+          <ul class="service-list">
+            @for (row of serviceRows(); track row.status) {
+              <li>
+                <div>
+                  <span>{{ row.label }}</span
+                  ><strong>{{ row.count }}</strong>
+                </div>
+                <progress
+                  [value]="row.count"
+                  [max]="data.services.total || 1"
+                  [attr.aria-label]="row.label + ': ' + row.count + ' de ' + data.services.total"
+                ></progress>
+              </li>
+            }
+          </ul>
+        </section>
+        <section class="card" aria-labelledby="providers-title">
+          <h2 id="providers-title">Solicitudes de proveedores</h2>
+          <dl class="breakdown">
+            <div>
+              <dt>Por revisar ahora</dt>
+              <dd>{{ data.suppliers.pending_review }}</dd>
+            </div>
+            <div>
+              <dt>Esperando documentos ahora</dt>
+              <dd>{{ data.suppliers.awaiting_documents }}</dd>
+            </div>
+            <div>
+              <dt>Aprobadas en total</dt>
+              <dd>{{ data.suppliers.approved_total }}</dd>
+            </div>
+            <div>
+              <dt>Recibidas en el periodo</dt>
+              <dd>{{ data.suppliers.received_in_period }}</dd>
+            </div>
+          </dl>
+          <a routerLink="/administrador/verificaciones">Abrir verificaciones</a>
+          <h2 class="subheading">Reportes abiertos por prioridad</h2>
+          <p class="muted">Pendientes o en revisión, al momento de consultar.</p>
+          <dl class="breakdown">
+            @for (priority of priorities; track priority.key) {
+              <div>
+                <dt>{{ priority.label }}</dt>
+                <dd>{{ data.reports.open_by_priority[priority.key] }}</dd>
+              </div>
+            }
+          </dl>
+          <p>
+            Reportes creados en el periodo: <strong>{{ data.reports.created_in_period }}</strong>
+          </p>
+        </section>
+      </div>
+
+      <section class="card" aria-labelledby="commissions-title">
+        <div class="heading">
+          <h2 id="commissions-title">Comisiones del periodo</h2>
+          <a routerLink="/administrador/pagos-comisiones">Ver pagos y comisiones</a>
+        </div>
+        <dl class="money-grid">
+          <div>
+            <dt>Cobros brutos</dt>
+            <dd>
+              {{ data.commissions.gross_amount | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }}
+            </dd>
+          </div>
+          <div>
+            <dt>Comisiones pagadas</dt>
+            <dd>
+              {{ data.commissions.commission_paid | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }}
+            </dd>
+          </div>
+          <div>
+            <dt>Comisiones pendientes del periodo</dt>
+            <dd>
+              {{
+                data.commissions.commission_pending | currency: 'MXN' : 'symbol-narrow' : '1.2-2'
+              }}
+            </dd>
+          </div>
+          <div>
+            <dt>Por cobrar en total (ahora)</dt>
+            <dd>
+              {{ data.commissions.pending_total | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }}
+            </dd>
+          </div>
+        </dl>
+        <p class="muted">
+          Importes en MXN. El total por cobrar incluye comisiones pendientes de cualquier fecha.
+        </p>
+      </section>
+    }
+  </section>
+</app-admin-shell>
