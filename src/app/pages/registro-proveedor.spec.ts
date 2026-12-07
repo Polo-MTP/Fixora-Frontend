@@ -1,3 +1,4 @@
+import { ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { Subject, of } from 'rxjs';
@@ -277,18 +278,26 @@ describe('ProviderRegistration', () => {
     expect(component.employeeErrors.join(' ')).toMatch(/correo distinto/i);
   });
 
-  it('mantiene deshabilitada la autoasignación del proveedor como gerente', async () => {
+  it('permite seleccionar al proveedor como gerente del local', async () => {
     component.currentStep = 5;
-    fixture.changeDetectorRef.markForCheck();
+    component.business.supplierType = 'empresa';
+    component.restoredDraft = true;
+
+    fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
     fixture.detectChanges();
     await fixture.whenStable();
+    fixture.detectChanges();
 
-    const view = fixture.nativeElement as HTMLElement;
-    expect(view.querySelector('h2')?.textContent).toContain('Empleados por local');
-
-    const checkbox = view.querySelector<HTMLInputElement>('#owner-manager-0');
+    const checkbox = (fixture.nativeElement as HTMLElement).querySelector<HTMLInputElement>(
+      '#owner-manager-0',
+    );
 
     expect(checkbox).not.toBeNull();
-    expect(checkbox?.disabled).toBe(true);
+    expect(checkbox?.disabled).toBe(false);
+
+    checkbox?.click();
+    fixture.detectChanges();
+
+    expect(component.staffFor(component.branches[0]).managerIsOwner).toBe(true);
   });
 });
