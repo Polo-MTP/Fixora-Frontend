@@ -13,6 +13,7 @@ import { SupportCase } from './support-case';
 const reportUrl = '/api/reports/41';
 const historyUrl = '/api/support/service-requests/123/timeline';
 const resolveUrl = '/api/support/inbox/41/resolve';
+const escalateUrl = '/api/support/inbox/41/escalate';
 
 const report: CaseDetail = {
   id: '41',
@@ -22,6 +23,9 @@ const report: CaseDetail = {
   description: 'Reporte de prueba.',
   request: { id: '123' },
   assigned_to: null,
+  responsible: 'soporte',
+  escalated_at: null,
+  escalated_by: null,
   resolution_type: null,
   resolution_note: null,
   evidence: [],
@@ -223,6 +227,54 @@ describe('SupportCase', () => {
     http.expectOne(historyUrl).flush({ data: history });
 
     expect(component.report()?.status).toBe('rechazado');
+  });
+
+  it('escala un reporte al Administrador con motivo, responsable y prioridad', () => {
+    loadCase();
+
+    component.escalationReason = 'Requiere revisión administrativa.';
+    component.escalationAdminId = '12';
+    component.escalationPriority = 'urgente';
+
+    component.escalate();
+
+    const request = http.expectOne({
+      method: 'POST',
+      url: escalateUrl,
+    });
+
+    expect(request.request.body).toEqual({
+      reason: 'Requiere revisión administrativa.',
+      assign_to: '12',
+      priority: 'urgente',
+    });
+
+    request.flush({
+      data: {
+        ...report,
+        responsible: 'administrador',
+        escalated_at: '2026-12-07T20:00:00Z',
+        escalated_by: {
+          id: '8',
+          name: 'Soporte de prueba',
+        },
+        priority: 'urgente',
+      },
+    });
+
+    expect(component.report()?.responsible).toBe('administrador');
+    expect(component.report()?.priority).toBe('urgente');
+    expect(component.escalationReason).toBe('');
+  });
+
+  it('no escala si el motivo tiene menos de cinco caracteres', () => {
+    loadCase();
+
+    component.escalationReason = 'No';
+    component.escalate();
+
+    http.expectNone(escalateUrl);
+    expect(component.actionError()).toContain('entre 5 y 2000');
   });
 });
 

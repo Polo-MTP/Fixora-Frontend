@@ -45,6 +45,9 @@ export class SupportCase implements OnInit {
   internal = true;
   decision = '';
   resolutionType: ResolutionType | '' = '';
+  escalationReason = '';
+  escalationAdminId = '';
+  escalationPriority: keyof typeof REPORT_PRIORITIES | '' = '';
 
   ngOnInit(): void {
     this.loadReport();
@@ -126,6 +129,46 @@ export class SupportCase implements OnInit {
       this.decision = '';
       this.resolutionType = '';
       if (updated.request) this.loadHistory(updated.request.id);
+    });
+  }
+
+  escalate(): void {
+    const report = this.report();
+    if (
+      !report ||
+      this.saving() ||
+      this.loading() ||
+      report.status === 'resuelto' ||
+      report.status === 'rechazado' ||
+      report.responsible === 'administrador'
+    ) {
+      return;
+    }
+
+    const reason = this.escalationReason.trim();
+
+    if (reason.length < 5 || reason.length > 2000) {
+      this.actionError.set(
+        'El motivo debe tener entre 5 y 2000 caracteres.',
+      );
+      return;
+    }
+
+    const input = {
+      reason,
+      ...(this.escalationAdminId.trim()
+        ? { assign_to: this.escalationAdminId.trim() }
+        : {}),
+      ...(this.escalationPriority
+        ? { priority: this.escalationPriority }
+        : {}),
+    };
+
+    this.save(this.api.escalate(this.id, input), (updated) => {
+      this.report.set(updated);
+      this.escalationReason = '';
+      this.escalationAdminId = '';
+      this.escalationPriority = '';
     });
   }
 
