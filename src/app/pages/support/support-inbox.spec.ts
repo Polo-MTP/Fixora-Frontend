@@ -63,8 +63,14 @@ describe('SupportInbox', () => {
   it('enlaza las sanciones con el reporte para cada rol', () => {
     const { fixture, http } = setup('admin');
     fixture.detectChanges();
-    const link = fixture.nativeElement.querySelector('a');
-    expect(link.getAttribute('href')).toBe('/administrador/sanciones?reportId=41');
+    const link = (fixture.nativeElement as HTMLElement).querySelector<HTMLAnchorElement>(
+      'a[href^="/administrador/sanciones"]',
+    );
+
+    expect(link).not.toBeNull();
+    expect(link?.getAttribute('href')).toBe(
+      '/administrador/sanciones?reportId=41',
+    );
     http.verify();
   });
 
@@ -88,7 +94,7 @@ describe('SupportInbox', () => {
     expect(params.get('status')).toBe('pendiente');
     expect(params.get('priority')).toBe('alta');
     expect(params.get('category')).toBe('servicio_incompleto');
-    expect(params.get('search')).toBe('R-0041');
+    expect(params.get('q')).toBe('R-0041');
     expect(params.get('page')).toBe('1');
 
     request.flush(inboxResponse([report]));
@@ -175,9 +181,10 @@ describe('SupportInbox', () => {
       component.viewNotice(report);
 
       const search = http.expectOne(
-        (req) => req.url === inboxUrl && req.params.get('search') === report.folio,
+        (req) => req.url === inboxUrl && req.params.get('q') === report.folio,
       );
       expect(search.request.params.has('priority')).toBe(false);
+      expect(search.request.params.get('q')).toBe(report.folio);
       expect(search.request.params.get('page')).toBe('1');
       search.flush(inboxResponse([report]));
 

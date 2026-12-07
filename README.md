@@ -314,6 +314,11 @@ La bandeja permite filtrar por estado, prioridad y categoría, además de buscar
 - `POST /api/support/inbox/:id/assign` recibe `{}` cuando Soporte toma un reporte y `{"assigned_to":"12"}` cuando Administración lo asigna a la cuenta con ID `12`.
 - Mientras la bandeja está abierta, Angular busca cada 30 segundos reportes creados desde la apertura. Esta consulta es independiente de los filtros de la tabla. Al seleccionar un aviso, la bandeja limpia los filtros y busca el folio correspondiente. Los avisos revisados se recuerdan durante esa visita a la bandeja.
 
+El campo visual «Folio» se transforma en el parámetro `q` que define
+la API. Puede recibir el folio completo o una parte inicial del folio.
+Los filtros de estado, prioridad y categoría se envían como parámetros
+independientes.
+
 ### Verificación
 
 ```powershell
