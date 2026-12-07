@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 
-import { authGuard, roleGuard } from './auth/session.guards';
+import { authGuard, guestGuard, roleGuard } from './auth/session.guards';
 
 
 export const routes: Routes = [
@@ -11,7 +11,18 @@ export const routes: Routes = [
   },
   {
     path: 'login',
+    canActivate: [guestGuard],
     loadComponent: () => import('./pages/login').then((m) => m.Login),
+  },
+  {
+    path: 'recuperar-contrasena',
+    loadComponent: () =>
+      import('./pages/recover-password').then((m) => m.RecoverPassword),
+  },
+  {
+    path: 'restablecer-contrasena',
+    loadComponent: () =>
+      import('./pages/reset-password').then((m) => m.ResetPassword),
   },
   {
     path: 'inicio',

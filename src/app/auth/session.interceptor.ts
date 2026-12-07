@@ -23,7 +23,12 @@ export const sessionInterceptor: HttpInterceptorFn = (request, next) => {
     });
   const expire = () => {
     session.clear();
-    void router.navigate(['/login'], { queryParams: { returnUrl: router.url } });
+    const returnUrl =
+      router.url && !router.url.startsWith('/login') ? router.url : undefined;
+    void router.navigate(['/login'], {
+      queryParams: returnUrl ? { returnUrl, expired: '1' } : { expired: '1' },
+      replaceUrl: true,
+    });
   };
 
   return next(withToken(token)).pipe(
@@ -34,12 +39,7 @@ export const sessionInterceptor: HttpInterceptorFn = (request, next) => {
 
       return auth.refresh().pipe(
         catchError((refreshError: unknown) => {
-          if (
-            refreshError instanceof HttpErrorResponse &&
-            [400, 401, 403].includes(refreshError.status)
-          ) {
-            expire();
-          }
+          expire();
           return throwError(() => refreshError);
         }),
         switchMap(({ accessToken }) =>

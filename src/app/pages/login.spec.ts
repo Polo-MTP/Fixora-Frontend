@@ -16,10 +16,12 @@ describe('Login', () => {
     let fixture: ComponentFixture<Login>;
     let router: Router;
     let returnUrl: string | null;
+    let expired: string | null;
 
     beforeEach(async () => {
         authMock.login.mockReset();
         returnUrl = null;
+        expired = null;
 
         await TestBed.configureTestingModule({
             imports: [Login],
@@ -31,7 +33,11 @@ describe('Login', () => {
                     useValue: {
                         snapshot: {
                             queryParamMap: {
-                                get: (key: string) => (key === 'returnUrl' ? returnUrl : null),
+                                get: (key: string) => {
+                                    if (key === 'returnUrl') return returnUrl;
+                                    if (key === 'expired') return expired;
+                                    return null;
+                                },
                             },
                         },
                     },
@@ -233,5 +239,19 @@ describe('Login', () => {
         expect(alert?.textContent).toContain('Correo o contraseña incorrectos.');
         expect(component.errorMessage()).toBe('Correo o contraseña incorrectos.');
         expect(component.loading()).toBe(false);
+    });
+
+    it('muestra aviso cuando el usuario llega por sesión expirada y enlaza a recuperación', () => {
+        expired = '1';
+        const expiredFixture = TestBed.createComponent(Login);
+        expiredFixture.detectChanges();
+
+        const view = expiredFixture.nativeElement as HTMLElement;
+        expect(view.querySelector('[role="status"]')?.textContent).toContain('sesión expiró');
+
+        const recoveryLink = view.querySelector<HTMLAnchorElement>(
+            'a[href="/recuperar-contrasena"]',
+        );
+        expect(recoveryLink).not.toBeNull();
     });
 });

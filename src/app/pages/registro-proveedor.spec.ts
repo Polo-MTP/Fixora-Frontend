@@ -1,7 +1,9 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
-import { Subject, of } from 'rxjs';
+import { Router, provideRouter } from '@angular/router';
+import { Subject, of, throwError } from 'rxjs';
+import { vi } from 'vitest';
 
 import { ProviderRegistrationApi } from '../registration/provider-registration-api';
 import { ProviderRegistration } from './registro-proveedor';
@@ -33,6 +35,16 @@ describe('ProviderRegistration', () => {
           useValue: {
             getDocumentTypes: () => of({ data: documentTypes }),
             getCategories: () => of({ data: [{ id: '1', name: 'Plomería' }] }),
+            submitApplication: vi.fn(() =>
+              of({
+                data: {
+                  id: 'SOL-2026-0001',
+                  state: 'pendiente',
+                  branches_count: 1,
+                  documents_count: 1,
+                },
+              }),
+            ),
           },
         },
       ],
@@ -299,5 +311,101 @@ describe('ProviderRegistration', () => {
     fixture.detectChanges();
 
     expect(component.staffFor(component.branches[0]).managerIsOwner).toBe(true);
+  });
+
+  it('envía la solicitud, muestra confirmación y no navega a una pantalla de código MFA', async () => {
+    const api = TestBed.inject(ProviderRegistrationApi);
+    const router = TestBed.inject(Router);
+    const navigateSpy = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+    const navigateByUrlSpy = vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
+
+    component.manager = {
+      name: 'María',
+      lastnameP: 'López',
+      lastnameM: '',
+      phone: '5512345678',
+      email: 'maria@example.com',
+      password: 'clave-segura',
+      passwordConfirmation: 'clave-segura',
+    };
+    component.business = {
+      name: 'Plomería López',
+      phone: '5512345678',
+      email: 'contacto@plomerialopez.com',
+      supplierType: 'empresa',
+    };
+
+    const branch = component.branches[0];
+    branch.name = 'Local Centro';
+    branch.address = {
+      street: 'Calle de prueba',
+      num_ext: '12-B',
+      colony: 'Centro',
+      municipality: 'Torreón',
+      state: 'Coahuila',
+      postal_code: '27000',
+    };
+    branch.location = { latitude: 25.5428, longitude: -103.4068 };
+    branch.schedules[1].enabled = true;
+    branch.categories = [{ category_id: '1', base_price: 350 }];
+
+    component.retryDocumentTypes();
+    component.documents[0].fileKey = 'uploads/id-1.pdf';
+    component.documents[0].dueDate = '2028-12-31';
+
+    await component.submitRegistration();
+
+    fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(api.submitApplication).toHaveBeenCalledTimes(1);
+    expect(navigateSpy).not.toHaveBeenCalled();
+    expect(navigateByUrlSpy).not.toHaveBeenCalled();
+    expect(component.receipt()?.id).toBe('SOL-2026-0001');
+
+    const view = fixture.nativeElement as HTMLElement;
+    expect(view.textContent).toContain('Recibimos tu solicitud');
+    expect(view.textContent).toContain('solicitud fue enviada correctamente');
+    expect(view.textContent).toContain('SOL-2026-0001');
+    expect(view.querySelector('input[autocomplete="one-time-code"]')).toBeNull();
+  });
+
+  it('conserva los mensajes de error cuando falla el envío de la solicitud', async () => {
+    const api = TestBed.inject(ProviderRegistrationApi);
+    vi.spyOn(api, 'submitApplication').mockReturnValue(
+      throwError(
+        () =>
+          new HttpErrorResponse({
+            status: 400,
+            statusText: 'Bad Request',
+            error: { message: 'El correo del encargado ya está registrado.' },
+          }),
+      ),
+    );
+
+    component.manager = {
+      name: 'María',
+      lastnameP: 'López',
+      lastnameM: '',
+      phone: '5512345678',
+      email: 'maria@example.com',
+      password: 'clave-segura',
+      passwordConfirmation: 'clave-segura',
+    };
+    component.business = {
+      name: 'Plomería López',
+      phone: '5512345678',
+      email: 'contacto@plomerialopez.com',
+      supplierType: 'independiente',
+    };
+    component.retryDocumentTypes();
+    component.documents[0].fileKey = 'uploads/id-1.pdf';
+    component.documents[0].dueDate = '2028-12-31';
+
+    await component.submitRegistration();
+
+    expect(component.receipt()).toBeNull();
+    expect(component.submissionError()).toBe('El correo del encargado ya está registrado.');
   });
 });

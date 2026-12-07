@@ -375,3 +375,25 @@ Las entregas integradas cuentan con una [guía de usuario complementaria](docs/p
 La vista de `/estado-solicitud` ya consulta el estado y permite reenviar los documentos observados (PR #14). El resumen de `/administrador` ya obtiene sus cifras de la API (PR #30). Estas entregas posteriores actualizan las descripciones iniciales de las secciones anteriores.
 
 Los PR #17 y #18 continúan como borradores: faltan, respectivamente, la activación y suspensión global de cuentas con identificación de roles, y la programación de una fecha de vigencia futura. La revisión del backend actualizado sigue confirmando esas dependencias. Las rutas de esos dos PR no forman parte de `develop`.
+
+## Seguridad del portal web y recuperación de contraseña
+
+### Sesiones, guards y expiración
+
+- `/login` está protegido por `guestGuard`: si existe una sesión válida (`GET /api/me`), redirige automáticamente al área correspondiente del rol (o a `/estado-solicitud` para proveedores `POR_APROBAR`) para impedir volver al formulario de acceso sin cerrar sesión.
+- `authGuard` y `roleGuard` protegen las rutas privadas validando la sesión contra `GET /api/me`. Ante `401` o `403`, limpian `sessionStorage` y redirigen a `/login` conservando `returnUrl`.
+- `sessionInterceptor` adjunta `Authorization: Bearer <accessToken>` únicamente en llamadas a `/api/*` fuera de `/api/auth/*`. Ante un `401`, intenta renovar una sola vez mediante `POST /api/auth/refresh`; si la renovación falla o el reintento vuelve a devolver `401`, limpia `sessionStorage` y redirige a `/login?expired=1` usando `replaceUrl: true`.
+- El cierre de sesión envía `POST /api/auth/logout` con `{ refreshToken }`, limpia `sessionStorage` incluso si la API falla y navega a `/login` con `replaceUrl: true` para impedir regresar a páginas protegidas con el botón Atrás.
+
+### Recuperación de contraseña por código
+
+- `/recuperar-contrasena` valida el correo y envía `POST /api/auth/forgot-password` con `{ email }`. Muestra siempre un mensaje genérico sin revelar si el correo existe y ofrece reenvío con contador de 60 segundos usando el mismo endpoint documentado.
+- `/restablecer-contrasena` solicita correo, código numérico de 6 dígitos, nueva contraseña y confirmación, y envía `POST /api/auth/reset-password` con `{ email, code, newPassword }`. Maneja mensajes específicos para código expirado, incorrecto o límite de intentos excedido, y limpia los campos sensibles al finalizar.
+- No se almacenan contraseñas ni códigos en `localStorage`, no se usa `[innerHTML]` con entrada del usuario y el Frontend no incluye `RESEND_API_KEY` ni `RESEND_FROM_EMAIL` (Resend se consume exclusivamente desde Backend).
+
+### MFA en registro de proveedores (temporalmente omitido)
+
+- El registro web corresponde únicamente a proveedores (`/registro-proveedor`) y envía la solicitud directamente a `POST /api/supplier-applications`. Al recibir respuesta exitosa, muestra la pantalla de confirmación con el folio de solicitud y enlace a `/estado-solicitud`, sin solicitar código MFA por correo.
+- El MFA por correo para el registro de proveedores está **temporalmente omitido** porque el Backend aún no publica endpoints específicos para proveedores.
+- No se llaman `/api/auth/verify-email` ni `/api/auth/resend-verification`, no existen endpoints simulados y no se utilizan `RESEND_API_KEY` ni `RESEND_FROM_EMAIL` en Angular.
+- La recuperación de contraseña mediante `POST /api/auth/forgot-password` y `POST /api/auth/reset-password` permanece activa e intacta.
