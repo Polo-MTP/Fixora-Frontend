@@ -137,6 +137,19 @@
         <section class="card">
           <h2>Atención del reporte</h2>
           <p>Responsable: {{ item.assigned_to ? '#' + item.assigned_to : 'Sin asignar' }}</p>
+          <p>
+            Área responsable:
+            {{ item.responsible === 'administrador'
+              ? 'Administrador'
+              : 'Soporte' }}
+          </p>
+
+          @if (item.escalated_at) {
+            <p>
+              Escalado el:
+              {{ item.escalated_at | date:'short' }}
+            </p>
+          }
 
           @if (actionError()) {
             <p class="error" role="alert">{{ actionError() }}</p>
@@ -185,10 +198,69 @@
                 [disabled]="saving() || loading() || !decision.trim()">
                 Rechazar caso
               </button>
-              <button type="button" disabled aria-describedby="escalation-status">
-                Escalar al Administrador
-              </button>
-              <small id="escalation-status">Pendiente de integración con la API.</small>
+
+              @if (item.responsible === 'administrador') {
+                <p class="feedback">
+                  Este reporte ya fue escalado al Administrador.
+                </p>
+              } @else {
+                <form class="stack escalation-form" (ngSubmit)="escalate()">
+                  <h3>Escalar al Administrador</h3>
+
+                  <label for="escalation-reason">
+                    Motivo del escalamiento
+                  </label>
+
+                  <textarea
+                    id="escalation-reason"
+                    name="escalationReason"
+                    rows="3"
+                    maxlength="2000"
+                    [(ngModel)]="escalationReason"
+                    placeholder="Explica por qué debe revisarlo Administración."
+                  ></textarea>
+
+                  <label for="escalation-admin">
+                    ID del Administrador (opcional)
+                  </label>
+
+                  <input
+                    id="escalation-admin"
+                    name="escalationAdminId"
+                    inputmode="numeric"
+                    [(ngModel)]="escalationAdminId"
+                    placeholder="Ejemplo: 12"
+                  />
+
+                  <label for="escalation-priority">
+                    Prioridad (opcional)
+                  </label>
+
+                  <select
+                    id="escalation-priority"
+                    name="escalationPriority"
+                    [(ngModel)]="escalationPriority"
+                  >
+                    <option value="">Conservar prioridad actual</option>
+                    @for (priority of priorities | keyvalue; track priority.key) {
+                      <option [value]="priority.key">
+                        {{ priority.value }}
+                      </option>
+                    }
+                  </select>
+
+                  <button
+                    type="submit"
+                    [disabled]="
+                      saving() ||
+                      loading() ||
+                      escalationReason.trim().length < 5
+                    "
+                  >
+                    Escalar al Administrador
+                  </button>
+                </form>
+              }
             </div>
           } @else {
             <p>Decisión: {{ item.resolution_type ? resolutions[item.resolution_type] : statuses[item.status] }}</p>

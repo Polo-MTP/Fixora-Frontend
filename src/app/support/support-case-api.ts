@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { map } from 'rxjs';
 
-import type { SupportReport } from './support-inbox-api';
+import type { REPORT_PRIORITIES, SupportReport } from './support-inbox-api';
 
 export const RESOLUTION_TYPES = {
   sin_sancion: 'Sin sanción',
@@ -14,6 +14,13 @@ export const RESOLUTION_TYPES = {
 
 export type ResolutionType = keyof typeof RESOLUTION_TYPES;
 export type CaseStatus = SupportReport['status'];
+export type ReportResponsible = 'soporte' | 'administrador';
+
+export interface EscalateInput {
+  reason: string;
+  assign_to?: string;
+  priority?: keyof typeof REPORT_PRIORITIES;
+}
 
 interface Envelope<T> {
   data: T;
@@ -28,6 +35,12 @@ export interface CaseDetail
   extends Pick<SupportReport, 'id' | 'folio' | 'status' | 'priority' | 'description'> {
   request: { id: string } | null;
   assigned_to: string | null;
+  responsible: ReportResponsible;
+  escalated_at: string | null;
+  escalated_by: {
+    id: string;
+    name: string | null;
+  } | null;
   resolution_type: ResolutionType | null;
   resolution_note: string | null;
   evidence: {
@@ -124,6 +137,14 @@ export class SupportCaseApi {
       resolution_type: resolutionType,
       comment,
     }).pipe(map(({ data }) => data));
+  }
+
+  escalate(id: string, input: EscalateInput) {
+    const url = `/api/support/inbox/${encodeURIComponent(id)}/escalate`;
+
+    return this.http.post<Envelope<CaseDetail>>(url, input).pipe(
+      map(({ data }) => data),
+    );
   }
 
   private reportUrl(id: string): string {
