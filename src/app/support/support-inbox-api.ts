@@ -81,7 +81,7 @@ export class SupportInboxApi {
     if (filters.status) params = params.set('status', filters.status);
     if (filters.priority) params = params.set('priority', filters.priority);
     if (filters.category) params = params.set('category', filters.category);
-    if (filters.search.trim()) params = params.set('search', filters.search.trim());
+    if (filters.search.trim()) params = params.set('q', filters.search.trim());
 
     return this.getPage(params);
   }
