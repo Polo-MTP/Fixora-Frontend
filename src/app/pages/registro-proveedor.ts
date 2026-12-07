@@ -143,7 +143,7 @@ export class ProviderRegistration implements OnInit, OnDestroy {
   >();
 
   // Actívalo cuando Backend procese manager_is_owner al crear la solicitud.
-  readonly ownerManagerSupported = false;
+  readonly ownerManagerSupported = true;
 
   readonly submitting = signal(false);
   readonly submissionError = signal('');
@@ -181,11 +181,7 @@ export class ProviderRegistration implements OnInit, OnDestroy {
     const emails = new Set([this.manager.email.trim().toLowerCase()]);
 
     this.branches.forEach((branch, branchIndex) => {
-      const { employees, managerIsOwner } = this.staffFor(branch);
-
-      if (managerIsOwner && !this.ownerManagerSupported) {
-        errors.push(`Local ${branchIndex + 1}: la asignación del proveedor como gerente aún no está disponible.`);
-      }
+      const { employees } = this.staffFor(branch);
 
       employees.forEach((employee, employeeIndex) => {
         const label = `Local ${branchIndex + 1}, empleado ${employeeIndex + 1}`;

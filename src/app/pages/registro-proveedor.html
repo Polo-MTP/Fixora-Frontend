@@ -538,13 +538,9 @@
                   [id]="'owner-manager-' + i"
                   [name]="'owner-manager-' + i"
                   [(ngModel)]="staff.managerIsOwner"
-                  [disabled]="!ownerManagerSupported"
                 />
                 Ser gerente de este local
               </label>
-              @if (!ownerManagerSupported) {
-                <small>La asignación del proveedor como gerente está pendiente de integración.</small>
-              }
 
               @for (employee of staff.employees; track employee; let j = $index) {
                 <fieldset class="branch-card">
