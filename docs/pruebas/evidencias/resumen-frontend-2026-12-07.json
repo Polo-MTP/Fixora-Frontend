@@ -1,0 +1,508 @@
+{
+  "fecha": "2026-12-07",
+  "zona_horaria": "America/Mexico_City",
+  "frontend": "0ae063f",
+  "api_consultada": "b8a5f7a",
+  "entorno": "Node 24.22.3, Angular CLI 22, Vitest, jsdom, HTTP simulado",
+  "tests": 96,
+  "fallidos": 2,
+  "codigo_salida": 1,
+  "suites": [
+    {
+      "archivo": "src/app/app.spec.ts",
+      "pruebas": [
+        {
+          "nombre": "App > should create the app",
+          "estado": "aprobada"
+        },
+        {
+          "nombre": "App > should render the app name",
+          "estado": "aprobada"
+        }
+      ]
+    },
+    {
+      "archivo": "src/app/admin/admin-dashboard-api.spec.ts",
+      "pruebas": [
+        {
+          "nombre": "AdminDashboardApi > delega el periodo predeterminado al servidor sin enviar fechas vacías",
+          "estado": "aprobada"
+        },
+        {
+          "nombre": "AdminDashboardApi > envía fechas inclusivas y conserva importes monetarios y zona horaria de la API",
+          "estado": "aprobada"
+        }
+      ]
+    },
+    {
+      "archivo": "src/app/admin/admin-income-api.spec.ts",
+      "pruebas": [
+        {
+          "nombre": "AdminIncomeApi > envía el periodo, el estado de comisión y la página a API-38",
+          "estado": "aprobada"
+        },
+        {
+          "nombre": "AdminIncomeApi > combina todas las páginas de los locales y suma sus totales una sola vez",
+          "estado": "aprobada"
+        },
+        {
+          "nombre": "AdminIncomeApi > pagina los pagos después de combinarlos y conserva los totales",
+          "estado": "aprobada"
+        },
+        {
+          "nombre": "AdminIncomeApi > devuelve un resultado vacío si el expediente no tiene locales",
+          "estado": "aprobada"
+        },
+        {
+          "nombre": "AdminIncomeApi > propaga el error de un local sin presentar resultados parciales",
+          "estado": "aprobada"
+        }
+      ]
+    },
+    {
+      "archivo": "src/app/admin/categories-api.spec.ts",
+      "pruebas": [
+        {
+          "nombre": "CategoriesApi > consulta el catálogo administrativo para incluir inactivos",
+          "estado": "aprobada"
+        },
+        {
+          "nombre": "CategoriesApi > actualiza nombre, orden e ícono sin crear otra categoría",
+          "estado": "aprobada"
+        },
+        {
+          "nombre": "CategoriesApi > desactiva con DELETE y reactiva con PATCH, respetando el contrato",
+          "estado": "aprobada"
+        }
+      ]
+    },
+    {
+      "archivo": "src/app/admin/sanctions-api.spec.ts",
+      "pruebas": [
+        {
+          "nombre": "SanctionsApi > consulta filtros y paginación y conserva IDs grandes como cadenas",
+          "estado": "aprobada"
+        },
+        {
+          "nombre": "SanctionsApi > omite filtros vacíos y consulta el reporte autenticado",
+          "estado": "aprobada"
+        },
+        {
+          "nombre": "SanctionsApi > aplica la sanción vinculada y retira usando solo el motivo",
+          "estado": "aprobada"
+        }
+      ]
+    },
+    {
+      "archivo": "src/app/admin/supplier-notices.spec.ts",
+      "pruebas": [
+        {
+          "nombre": "SupplierNotices > abre el panel y muestra el contador y el aviso",
+          "estado": "aprobada"
+        },
+        {
+          "nombre": "SupplierNotices > muestra el estado vacío cuando la cuenta no tiene avisos",
+          "estado": "aprobada"
+        },
+        {
+          "nombre": "SupplierNotices > marca el aviso como leído, actualiza el contador y abre el expediente",
+          "estado": "aprobada"
+        },
+        {
+          "nombre": "SupplierNotices > conserva el aviso sin leer y permite reintentar si falla el guardado",
+          "estado": "aprobada"
+        }
+      ]
+    },
+    {
+      "archivo": "src/app/admin/supplier-notifications-api.spec.ts",
+      "pruebas": [
+        {
+          "nombre": "SupplierNotificationsApi > cuenta avisos de proveedor sin leer en todas las páginas y evita duplicados",
+          "estado": "aprobada"
+        },
+        {
+          "nombre": "SupplierNotificationsApi > lista avisos recientes de proveedor e incluye los leídos",
+          "estado": "aprobada"
+        },
+        {
+          "nombre": "SupplierNotificationsApi > marca como leído únicamente el aviso seleccionado",
+          "estado": "aprobada"
+        }
+      ]
+    },
+    {
+      "archivo": "src/app/auth/auth-api.spec.ts",
+      "pruebas": [
+        {
+          "nombre": "AuthApi.login > envía las credenciales y guarda la sesión de una cuenta activa",
+          "estado": "aprobada"
+        },
+        {
+          "nombre": "AuthApi.login > no crea una sesión cuando la API pide el tercer factor",
+          "estado": "aprobada"
+        }
+      ]
+    },
+    {
+      "archivo": "src/app/auth/session.guards.spec.ts",
+      "pruebas": [
+        {
+          "nombre": "roleGuard > sends unauthenticated visitors to login with the destination",
+          "estado": "aprobada"
+        },
+        {
+          "nombre": "roleGuard > uses the current API role to allow or deny access",
+          "estado": "aprobada"
+        }
+      ]
+    },
+    {
+      "archivo": "src/app/auth/session.interceptor.spec.ts",
+      "pruebas": [
+        {
+          "nombre": "sessionInterceptor > only sends Bearer to protected API requests",
+          "estado": "aprobada"
+        },
+        {
+          "nombre": "sessionInterceptor > shares one token rotation across simultaneous 401 responses and retries both requests",
+          "estado": "aprobada"
+        },
+        {
+          "nombre": "sessionInterceptor > does not refresh on 403",
+          "estado": "aprobada"
+        },
+        {
+          "nombre": "sessionInterceptor > clears the session when the refresh token is rejected",
+          "estado": "aprobada"
+        }
+      ]
+    },
+    {
+      "archivo": "src/app/pages/application-status.spec.ts",
+      "pruebas": [
+        {
+          "nombre": "Estado de solicitud del proveedor > ofrece corregir solo el rechazado y el obligatorio faltante",
+          "estado": "aprobada"
+        },
+        {
+          "nombre": "Estado de solicitud del proveedor > exige la vigencia y vuelve a consultar el estado después del reenvío",
+          "estado": "aprobada"
+        },
+        {
+          "nombre": "Estado de solicitud del proveedor > conserva el documento y muestra el fallo si el servidor rechaza el reenvío",
+          "estado": "aprobada"
+        }
+      ]
+    },
+    {
+      "archivo": "src/app/pages/landing.spec.ts",
+      "pruebas": [
+        {
+          "nombre": "Landing > muestra el contenido principal de la landing",
+          "estado": "aprobada"
+        },
+        {
+          "nombre": "Landing > dirige los botones para proveedores al registro",
+          "estado": "aprobada"
+        }
+      ]
+    },
+    {
+      "archivo": "src/app/pages/login.spec.ts",
+      "pruebas": [
+        {
+          "nombre": "Login > redirige al panel de administración después de iniciar sesión",
+          "estado": "aprobada"
+        },
+        {
+          "nombre": "Login > redirige al dashboard de administración si returnUrl es /inicio",
+          "estado": "aprobada"
+        },
+        {
+          "nombre": "Login > redirige a soporte después de iniciar sesión",
+          "estado": "aprobada"
+        },
+        {
+          "nombre": "Login > conserva un returnUrl que corresponde al rol autenticado",
+          "estado": "aprobada"
+        },
+        {
+          "nombre": "Login > conserva la sesión y envía al estado provisional a un proveedor pendiente",
+          "estado": "aprobada"
+        },
+        {
+          "nombre": "Login > redirige a la ruta de proveedor para una cuenta activa",
+          "estado": "aprobada"
+        },
+        {
+          "nombre": "Login > guarda el challengeId del tercer factor y no redirige",
+          "estado": "aprobada"
+        },
+        {
+          "nombre": "Login > muestra el error devuelto por la API en la vista",
+          "estado": "aprobada"
+        }
+      ]
+    },
+    {
+      "archivo": "src/app/pages/registro-proveedor.spec.ts",
+      "pruebas": [
+        {
+          "nombre": "ProviderRegistration > moves through the wizard when manager and business data are valid",
+          "estado": "aprobada"
+        },
+        {
+          "nombre": "ProviderRegistration > marks a valid document as ready for submission",
+          "estado": "aprobada"
+        },
+        {
+          "nombre": "ProviderRegistration > renders documents after an asynchronous response without manual change detection",
+          "estado": "aprobada"
+        },
+        {
+          "nombre": "ProviderRegistration > renders an asynchronous error and allows retrying",
+          "estado": "aprobada"
+        },
+        {
+          "nombre": "ProviderRegistration > rejects a file that is not an allowed document format",
+          "estado": "aprobada"
+        },
+        {
+          "nombre": "ProviderRegistration > shows errors and stays on the manager step when data is incomplete",
+          "estado": "aprobada"
+        },
+        {
+          "nombre": "ProviderRegistration > persists non-sensitive fields but never stores the password",
+          "estado": "aprobada"
+        },
+        {
+          "nombre": "ProviderRegistration > permite agregar y quitar locales sin mezclar los datos de una empresa",
+          "estado": "aprobada"
+        },
+        {
+          "nombre": "ProviderRegistration > mantiene un solo local para un proveedor independiente",
+          "estado": "aprobada"
+        },
+        {
+          "nombre": "ProviderRegistration > mantiene los empleados y su rol separados por sucursal",
+          "estado": "aprobada"
+        },
+        {
+          "nombre": "ProviderRegistration > impide avanzar si dos empleados usan el mismo correo",
+          "estado": "aprobada"
+        },
+        {
+          "nombre": "ProviderRegistration > mantiene deshabilitada la autoasignación del proveedor como gerente",
+          "estado": "fallida",
+          "detalle": "AssertionError: expected 'Todo empieza con tu negocio.' to contain 'Empleados por local'\n\nExpected: \"Empleados por local\"\nReceived: \"Todo empieza con tu negocio.\"\n\n ❯ src/app/pages/registro-proveedor.spec.ts:287:51"
+        }
+      ]
+    },
+    {
+      "archivo": "src/app/registration/application-status-api.spec.ts",
+      "pruebas": [
+        {
+          "nombre": "ApplicationStatusApi > reenvía solo el archivo y la vigencia al endpoint de la solicitud propia",
+          "estado": "aprobada"
+        }
+      ]
+    },
+    {
+      "archivo": "src/app/registration/provider-branches.spec.ts",
+      "pruebas": [
+        {
+          "nombre": "Locales del registro de proveedor > acepta un local con dirección, ubicación, horario y categoría válidos",
+          "estado": "aprobada"
+        },
+        {
+          "nombre": "Locales del registro de proveedor > requiere dirección y un punto en el mapa",
+          "estado": "aprobada"
+        },
+        {
+          "nombre": "Locales del registro de proveedor > rechaza un horario que cierra antes de abrir",
+          "estado": "aprobada"
+        },
+        {
+          "nombre": "Locales del registro de proveedor > rechaza categorías repetidas y precios base de cero",
+          "estado": "aprobada"
+        },
+        {
+          "nombre": "Locales del registro de proveedor > rechaza una categoría que no está en el catálogo activo",
+          "estado": "aprobada"
+        },
+        {
+          "nombre": "Locales del registro de proveedor > prepara las coordenadas, los horarios habilitados y los precios para la API",
+          "estado": "aprobada"
+        }
+      ]
+    },
+    {
+      "archivo": "src/app/pages/admin/admin-dashboard.spec.ts",
+      "pruebas": [
+        {
+          "nombre": "Tablero administrativo > muestra cifras reales y diferencia el pendiente global del pendiente del periodo",
+          "estado": "aprobada"
+        },
+        {
+          "nombre": "Tablero administrativo > actualiza la vista después de una respuesta asíncrona sin forzar detección",
+          "estado": "aprobada"
+        },
+        {
+          "nombre": "Tablero administrativo > muestra cero sin inventar datos ni producir barras inválidas",
+          "estado": "aprobada"
+        },
+        {
+          "nombre": "Tablero administrativo > rechaza periodos inválidos: {\"from\":\"2026-12-01\",\"to\":\"2026-11-01\"}",
+          "estado": "aprobada"
+        },
+        {
+          "nombre": "Tablero administrativo > rechaza periodos inválidos: {\"from\":\"2025-01-01\",\"to\":\"2026-01-02\"}",
+          "estado": "aprobada"
+        },
+        {
+          "nombre": "Tablero administrativo > rechaza periodos inválidos: {\"from\":\"2026-02-30\",\"to\":\"2026-03-01\"}",
+          "estado": "aprobada"
+        },
+        {
+          "nombre": "Tablero administrativo > envía el periodo aplicado y permite volver a los últimos 30 días",
+          "estado": "aprobada"
+        },
+        {
+          "nombre": "Tablero administrativo > oculta cifras anteriores ante un error y permite reintentar",
+          "estado": "aprobada"
+        }
+      ]
+    },
+    {
+      "archivo": "src/app/pages/admin/sanctions.spec.ts",
+      "pruebas": [
+        {
+          "nombre": "Sanciones y marcas > vincula el usuario señalado y exige confirmación antes de aplicar",
+          "estado": "aprobada"
+        },
+        {
+          "nombre": "Sanciones y marcas > no permite usar un reporte que cambió o que no tiene usuario señalado",
+          "estado": "aprobada"
+        },
+        {
+          "nombre": "Sanciones y marcas > valida el vencimiento obligatorio y el máximo de 365 días",
+          "estado": "aprobada"
+        },
+        {
+          "nombre": "Sanciones y marcas > muestra el conflicto del servidor y permite corregir sin borrar los datos",
+          "estado": "aprobada"
+        },
+        {
+          "nombre": "Sanciones y marcas > solo retira vigentes, requiere motivo y confirmación",
+          "estado": "aprobada"
+        }
+      ]
+    },
+    {
+      "archivo": "src/app/pages/admin/staff-create.spec.ts",
+      "pruebas": [
+        {
+          "nombre": "Alta de personal > normaliza datos, omite opcionales vacíos y borra la contraseña después del alta",
+          "estado": "aprobada"
+        },
+        {
+          "nombre": "Alta de personal > rechaza contraseñas de más de 72 bytes aunque tengan menos caracteres",
+          "estado": "aprobada"
+        },
+        {
+          "nombre": "Alta de personal > bloquea el formulario si el servidor deniega el permiso de administrador principal",
+          "estado": "aprobada"
+        }
+      ]
+    },
+    {
+      "archivo": "src/app/pages/admin/supplier-application-detail.spec.ts",
+      "pruebas": [
+        {
+          "nombre": "SupplierApplicationDetailPage > carga la solicitud y pide el enlace del primer documento",
+          "estado": "aprobada"
+        },
+        {
+          "nombre": "SupplierApplicationDetailPage > bloquea la aprobación y el rechazo final si faltan documentos por aprobar",
+          "estado": "aprobada"
+        },
+        {
+          "nombre": "SupplierApplicationDetailPage > permite aprobar cuando el contador de documentos pendientes llega a cero",
+          "estado": "aprobada"
+        },
+        {
+          "nombre": "SupplierApplicationDetailPage > exige un motivo para pedir corrección aunque la solicitud siga pendiente",
+          "estado": "aprobada"
+        },
+        {
+          "nombre": "SupplierApplicationDetailPage > permite pedir corrección con documentos pendientes y envía la nota de resolución",
+          "estado": "aprobada"
+        },
+        {
+          "nombre": "SupplierApplicationDetailPage > guarda el comentario del documento por separado y recarga el desglose",
+          "estado": "aprobada"
+        },
+        {
+          "nombre": "SupplierApplicationDetailPage > reinicia la comparación manual al seleccionar otro documento",
+          "estado": "aprobada"
+        }
+      ]
+    },
+    {
+      "archivo": "src/app/pages/support/support-case.spec.ts",
+      "pruebas": [
+        {
+          "nombre": "SupportCase > usa el ID del reporte para cargar el caso y el ID del servicio para cargar su historial",
+          "estado": "aprobada"
+        },
+        {
+          "nombre": "SupportCase > conserva el reporte si falla el historial y permite reintentar la consulta",
+          "estado": "aprobada"
+        },
+        {
+          "nombre": "SupportCase > guarda una nota interna y vuelve a consultar la bitácora del reporte",
+          "estado": "aprobada"
+        },
+        {
+          "nombre": "SupportCase > pasa un reporte pendiente a revisión",
+          "estado": "aprobada"
+        },
+        {
+          "nombre": "SupportCase > requiere tipo y motivo para resolver y bloquea otra resolución al cerrar el caso",
+          "estado": "aprobada"
+        },
+        {
+          "nombre": "SupportCase > requiere un motivo para rechazar y lo envía sin tipo de resolución",
+          "estado": "aprobada"
+        }
+      ]
+    },
+    {
+      "archivo": "src/app/pages/support/support-inbox.spec.ts",
+      "pruebas": [
+        {
+          "nombre": "SupportInbox > enlaza las sanciones con el reporte para cada rol",
+          "estado": "fallida",
+          "detalle": "AssertionError: expected '/administrador/reportes-soporte/41' to be '/administrador/sanciones?reportId=41' // Object.is equality\n\nExpected: \"/administrador/sanciones?reportId=41\"\nReceived: \"/administrador/reportes-soporte/41\"\n\n ❯ src/app/pages/support/support-inbox.spec.ts:67:39"
+        },
+        {
+          "nombre": "SupportInbox > envía los filtros al servidor y vuelve a la primera página",
+          "estado": "aprobada"
+        },
+        {
+          "nombre": "SupportInbox > permite que Soporte tome un reporte y actualiza su asignación",
+          "estado": "aprobada"
+        },
+        {
+          "nombre": "SupportInbox > requiere un ID para que Administración asigne el reporte a Soporte",
+          "estado": "aprobada"
+        },
+        {
+          "nombre": "SupportInbox > recibe un aviso fuera del filtro activo y al abrirlo busca su folio",
+          "estado": "aprobada"
+        }
+      ]
+    }
+  ]
+}
