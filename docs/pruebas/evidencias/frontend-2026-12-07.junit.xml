@@ -1,0 +1,255 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuites name="vitest tests" tests="96" failures="2" errors="0" time="14.4573477">
+    <testsuite name="src/app/app.spec.ts" timestamp="2026-12-07T17:15:55.988Z" tests="2" failures="0" errors="0" skipped="0" time="0.2135818">
+        <testcase classname="src/app/app.spec.ts" name="App &gt; should create the app" time="0.1154764">
+        </testcase>
+        <testcase classname="src/app/app.spec.ts" name="App &gt; should render the app name" time="0.0975217">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/app/admin/admin-dashboard-api.spec.ts" timestamp="2026-12-07T17:15:55.995Z" tests="2" failures="0" errors="0" skipped="0" time="0.0083475">
+        <testcase classname="src/app/admin/admin-dashboard-api.spec.ts" name="AdminDashboardApi &gt; delega el periodo predeterminado al servidor sin enviar fechas vacías" time="0.0042497">
+        </testcase>
+        <testcase classname="src/app/admin/admin-dashboard-api.spec.ts" name="AdminDashboardApi &gt; envía fechas inclusivas y conserva importes monetarios y zona horaria de la API" time="0.003637">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/app/admin/admin-income-api.spec.ts" timestamp="2026-12-07T17:15:55.997Z" tests="5" failures="0" errors="0" skipped="0" time="0.1211591">
+        <testcase classname="src/app/admin/admin-income-api.spec.ts" name="AdminIncomeApi &gt; envía el periodo, el estado de comisión y la página a API-38" time="0.0497342">
+        </testcase>
+        <testcase classname="src/app/admin/admin-income-api.spec.ts" name="AdminIncomeApi &gt; combina todas las páginas de los locales y suma sus totales una sola vez" time="0.0129485">
+        </testcase>
+        <testcase classname="src/app/admin/admin-income-api.spec.ts" name="AdminIncomeApi &gt; pagina los pagos después de combinarlos y conserva los totales" time="0.0398519">
+        </testcase>
+        <testcase classname="src/app/admin/admin-income-api.spec.ts" name="AdminIncomeApi &gt; devuelve un resultado vacío si el expediente no tiene locales" time="0.0068604">
+        </testcase>
+        <testcase classname="src/app/admin/admin-income-api.spec.ts" name="AdminIncomeApi &gt; propaga el error de un local sin presentar resultados parciales" time="0.0082796">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/app/admin/categories-api.spec.ts" timestamp="2026-12-07T17:15:55.999Z" tests="3" failures="0" errors="0" skipped="0" time="0.047017">
+        <testcase classname="src/app/admin/categories-api.spec.ts" name="CategoriesApi &gt; consulta el catálogo administrativo para incluir inactivos" time="0.015144">
+        </testcase>
+        <testcase classname="src/app/admin/categories-api.spec.ts" name="CategoriesApi &gt; actualiza nombre, orden e ícono sin crear otra categoría" time="0.023428">
+        </testcase>
+        <testcase classname="src/app/admin/categories-api.spec.ts" name="CategoriesApi &gt; desactiva con DELETE y reactiva con PATCH, respetando el contrato" time="0.0078108">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/app/admin/sanctions-api.spec.ts" timestamp="2026-12-07T17:15:56.000Z" tests="3" failures="0" errors="0" skipped="0" time="0.0199167">
+        <testcase classname="src/app/admin/sanctions-api.spec.ts" name="SanctionsApi &gt; consulta filtros y paginación y conserva IDs grandes como cadenas" time="0.0078937">
+        </testcase>
+        <testcase classname="src/app/admin/sanctions-api.spec.ts" name="SanctionsApi &gt; omite filtros vacíos y consulta el reporte autenticado" time="0.0055239">
+        </testcase>
+        <testcase classname="src/app/admin/sanctions-api.spec.ts" name="SanctionsApi &gt; aplica la sanción vinculada y retira usando solo el motivo" time="0.0061628">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/app/admin/supplier-notices.spec.ts" timestamp="2026-12-07T17:15:56.001Z" tests="4" failures="0" errors="0" skipped="0" time="1.068483">
+        <testcase classname="src/app/admin/supplier-notices.spec.ts" name="SupplierNotices &gt; abre el panel y muestra el contador y el aviso" time="0.7898198">
+        </testcase>
+        <testcase classname="src/app/admin/supplier-notices.spec.ts" name="SupplierNotices &gt; muestra el estado vacío cuando la cuenta no tiene avisos" time="0.1384997">
+        </testcase>
+        <testcase classname="src/app/admin/supplier-notices.spec.ts" name="SupplierNotices &gt; marca el aviso como leído, actualiza el contador y abre el expediente" time="0.0753287">
+        </testcase>
+        <testcase classname="src/app/admin/supplier-notices.spec.ts" name="SupplierNotices &gt; conserva el aviso sin leer y permite reintentar si falla el guardado" time="0.0605437">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/app/admin/supplier-notifications-api.spec.ts" timestamp="2026-12-07T17:15:56.003Z" tests="3" failures="0" errors="0" skipped="0" time="0.0390163">
+        <testcase classname="src/app/admin/supplier-notifications-api.spec.ts" name="SupplierNotificationsApi &gt; cuenta avisos de proveedor sin leer en todas las páginas y evita duplicados" time="0.0068929">
+        </testcase>
+        <testcase classname="src/app/admin/supplier-notifications-api.spec.ts" name="SupplierNotificationsApi &gt; lista avisos recientes de proveedor e incluye los leídos" time="0.0063039">
+        </testcase>
+        <testcase classname="src/app/admin/supplier-notifications-api.spec.ts" name="SupplierNotificationsApi &gt; marca como leído únicamente el aviso seleccionado" time="0.0254072">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/app/auth/auth-api.spec.ts" timestamp="2026-12-07T17:15:56.004Z" tests="2" failures="0" errors="0" skipped="0" time="0.0120597">
+        <testcase classname="src/app/auth/auth-api.spec.ts" name="AuthApi.login &gt; envía las credenciales y guarda la sesión de una cuenta activa" time="0.0075359">
+        </testcase>
+        <testcase classname="src/app/auth/auth-api.spec.ts" name="AuthApi.login &gt; no crea una sesión cuando la API pide el tercer factor" time="0.0042142">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/app/auth/session.guards.spec.ts" timestamp="2026-12-07T17:15:56.005Z" tests="2" failures="0" errors="0" skipped="0" time="0.1681128">
+        <testcase classname="src/app/auth/session.guards.spec.ts" name="roleGuard &gt; sends unauthenticated visitors to login with the destination" time="0.1450251">
+        </testcase>
+        <testcase classname="src/app/auth/session.guards.spec.ts" name="roleGuard &gt; uses the current API role to allow or deny access" time="0.0205701">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/app/auth/session.interceptor.spec.ts" timestamp="2026-12-07T17:15:56.006Z" tests="4" failures="0" errors="0" skipped="0" time="0.1537443">
+        <testcase classname="src/app/auth/session.interceptor.spec.ts" name="sessionInterceptor &gt; only sends Bearer to protected API requests" time="0.0890419">
+        </testcase>
+        <testcase classname="src/app/auth/session.interceptor.spec.ts" name="sessionInterceptor &gt; shares one token rotation across simultaneous 401 responses and retries both requests" time="0.0195263">
+        </testcase>
+        <testcase classname="src/app/auth/session.interceptor.spec.ts" name="sessionInterceptor &gt; does not refresh on 403" time="0.0095814">
+        </testcase>
+        <testcase classname="src/app/auth/session.interceptor.spec.ts" name="sessionInterceptor &gt; clears the session when the refresh token is rejected" time="0.0314448">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/app/pages/application-status.spec.ts" timestamp="2026-12-07T17:15:56.007Z" tests="3" failures="0" errors="0" skipped="0" time="0.6239642">
+        <testcase classname="src/app/pages/application-status.spec.ts" name="Estado de solicitud del proveedor &gt; ofrece corregir solo el rechazado y el obligatorio faltante" time="0.3788237">
+        </testcase>
+        <testcase classname="src/app/pages/application-status.spec.ts" name="Estado de solicitud del proveedor &gt; exige la vigencia y vuelve a consultar el estado después del reenvío" time="0.2040047">
+        </testcase>
+        <testcase classname="src/app/pages/application-status.spec.ts" name="Estado de solicitud del proveedor &gt; conserva el documento y muestra el fallo si el servidor rechaza el reenvío" time="0.0332">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/app/pages/landing.spec.ts" timestamp="2026-12-07T17:15:56.008Z" tests="2" failures="0" errors="0" skipped="0" time="0.8658614">
+        <testcase classname="src/app/pages/landing.spec.ts" name="Landing &gt; muestra el contenido principal de la landing" time="0.7843737">
+        </testcase>
+        <testcase classname="src/app/pages/landing.spec.ts" name="Landing &gt; dirige los botones para proveedores al registro" time="0.0802466">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/app/pages/login.spec.ts" timestamp="2026-12-07T17:15:56.009Z" tests="8" failures="0" errors="0" skipped="0" time="1.6198449">
+        <testcase classname="src/app/pages/login.spec.ts" name="Login &gt; redirige al panel de administración después de iniciar sesión" time="0.9916178">
+        </testcase>
+        <testcase classname="src/app/pages/login.spec.ts" name="Login &gt; redirige al dashboard de administración si returnUrl es /inicio" time="0.1607803">
+        </testcase>
+        <testcase classname="src/app/pages/login.spec.ts" name="Login &gt; redirige a soporte después de iniciar sesión" time="0.0579596">
+        </testcase>
+        <testcase classname="src/app/pages/login.spec.ts" name="Login &gt; conserva un returnUrl que corresponde al rol autenticado" time="0.1125925">
+        </testcase>
+        <testcase classname="src/app/pages/login.spec.ts" name="Login &gt; conserva la sesión y envía al estado provisional a un proveedor pendiente" time="0.0515086">
+        </testcase>
+        <testcase classname="src/app/pages/login.spec.ts" name="Login &gt; redirige a la ruta de proveedor para una cuenta activa" time="0.0734341">
+        </testcase>
+        <testcase classname="src/app/pages/login.spec.ts" name="Login &gt; guarda el challengeId del tercer factor y no redirige" time="0.0708218">
+        </testcase>
+        <testcase classname="src/app/pages/login.spec.ts" name="Login &gt; muestra el error devuelto por la API en la vista" time="0.095852">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/app/pages/registro-proveedor.spec.ts" timestamp="2026-12-07T17:15:56.012Z" tests="12" failures="1" errors="0" skipped="0" time="1.3010829">
+        <testcase classname="src/app/pages/registro-proveedor.spec.ts" name="ProviderRegistration &gt; moves through the wizard when manager and business data are valid" time="0.6634219">
+        </testcase>
+        <testcase classname="src/app/pages/registro-proveedor.spec.ts" name="ProviderRegistration &gt; marks a valid document as ready for submission" time="0.102841">
+        </testcase>
+        <testcase classname="src/app/pages/registro-proveedor.spec.ts" name="ProviderRegistration &gt; renders documents after an asynchronous response without manual change detection" time="0.1070223">
+        </testcase>
+        <testcase classname="src/app/pages/registro-proveedor.spec.ts" name="ProviderRegistration &gt; renders an asynchronous error and allows retrying" time="0.0718864">
+        </testcase>
+        <testcase classname="src/app/pages/registro-proveedor.spec.ts" name="ProviderRegistration &gt; rejects a file that is not an allowed document format" time="0.0599445">
+        </testcase>
+        <testcase classname="src/app/pages/registro-proveedor.spec.ts" name="ProviderRegistration &gt; shows errors and stays on the manager step when data is incomplete" time="0.050856">
+        </testcase>
+        <testcase classname="src/app/pages/registro-proveedor.spec.ts" name="ProviderRegistration &gt; persists non-sensitive fields but never stores the password" time="0.0512013">
+        </testcase>
+        <testcase classname="src/app/pages/registro-proveedor.spec.ts" name="ProviderRegistration &gt; permite agregar y quitar locales sin mezclar los datos de una empresa" time="0.0327618">
+        </testcase>
+        <testcase classname="src/app/pages/registro-proveedor.spec.ts" name="ProviderRegistration &gt; mantiene un solo local para un proveedor independiente" time="0.0303226">
+        </testcase>
+        <testcase classname="src/app/pages/registro-proveedor.spec.ts" name="ProviderRegistration &gt; mantiene los empleados y su rol separados por sucursal" time="0.0355538">
+        </testcase>
+        <testcase classname="src/app/pages/registro-proveedor.spec.ts" name="ProviderRegistration &gt; impide avanzar si dos empleados usan el mismo correo" time="0.0307681">
+        </testcase>
+        <testcase classname="src/app/pages/registro-proveedor.spec.ts" name="ProviderRegistration &gt; mantiene deshabilitada la autoasignación del proveedor como gerente" time="0.0599427">
+            <failure message="expected 'Todo empieza con tu negocio.' to contain 'Empleados por local'" type="AssertionError">
+AssertionError: expected 'Todo empieza con tu negocio.' to contain 'Empleados por local'
+
+Expected: "Empleados por local"
+Received: "Todo empieza con tu negocio."
+
+ ❯ src/app/pages/registro-proveedor.spec.ts:287:51
+            </failure>
+        </testcase>
+    </testsuite>
+    <testsuite name="src/app/registration/application-status-api.spec.ts" timestamp="2026-12-07T17:15:56.019Z" tests="1" failures="0" errors="0" skipped="0" time="0.0121787">
+        <testcase classname="src/app/registration/application-status-api.spec.ts" name="ApplicationStatusApi &gt; reenvía solo el archivo y la vigencia al endpoint de la solicitud propia" time="0.0116854">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/app/registration/provider-branches.spec.ts" timestamp="2026-12-07T17:15:56.020Z" tests="6" failures="0" errors="0" skipped="0" time="0.0065427">
+        <testcase classname="src/app/registration/provider-branches.spec.ts" name="Locales del registro de proveedor &gt; acepta un local con dirección, ubicación, horario y categoría válidos" time="0.0019217">
+        </testcase>
+        <testcase classname="src/app/registration/provider-branches.spec.ts" name="Locales del registro de proveedor &gt; requiere dirección y un punto en el mapa" time="0.0011431">
+        </testcase>
+        <testcase classname="src/app/registration/provider-branches.spec.ts" name="Locales del registro de proveedor &gt; rechaza un horario que cierra antes de abrir" time="0.0006507">
+        </testcase>
+        <testcase classname="src/app/registration/provider-branches.spec.ts" name="Locales del registro de proveedor &gt; rechaza categorías repetidas y precios base de cero" time="0.0007207">
+        </testcase>
+        <testcase classname="src/app/registration/provider-branches.spec.ts" name="Locales del registro de proveedor &gt; rechaza una categoría que no está en el catálogo activo" time="0.0005622">
+        </testcase>
+        <testcase classname="src/app/registration/provider-branches.spec.ts" name="Locales del registro de proveedor &gt; prepara las coordenadas, los horarios habilitados y los precios para la API" time="0.0009834">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/app/pages/admin/admin-dashboard.spec.ts" timestamp="2026-12-07T17:15:56.022Z" tests="8" failures="0" errors="0" skipped="0" time="2.2046688">
+        <testcase classname="src/app/pages/admin/admin-dashboard.spec.ts" name="Tablero administrativo &gt; muestra cifras reales y diferencia el pendiente global del pendiente del periodo" time="1.3148134">
+        </testcase>
+        <testcase classname="src/app/pages/admin/admin-dashboard.spec.ts" name="Tablero administrativo &gt; actualiza la vista después de una respuesta asíncrona sin forzar detección" time="0.2357854">
+        </testcase>
+        <testcase classname="src/app/pages/admin/admin-dashboard.spec.ts" name="Tablero administrativo &gt; muestra cero sin inventar datos ni producir barras inválidas" time="0.1732293">
+        </testcase>
+        <testcase classname="src/app/pages/admin/admin-dashboard.spec.ts" name="Tablero administrativo &gt; rechaza periodos inválidos: {&quot;from&quot;:&quot;2026-12-01&quot;,&quot;to&quot;:&quot;2026-11-01&quot;}" time="0.1393225">
+        </testcase>
+        <testcase classname="src/app/pages/admin/admin-dashboard.spec.ts" name="Tablero administrativo &gt; rechaza periodos inválidos: {&quot;from&quot;:&quot;2025-01-01&quot;,&quot;to&quot;:&quot;2026-01-02&quot;}" time="0.0960323">
+        </testcase>
+        <testcase classname="src/app/pages/admin/admin-dashboard.spec.ts" name="Tablero administrativo &gt; rechaza periodos inválidos: {&quot;from&quot;:&quot;2026-02-30&quot;,&quot;to&quot;:&quot;2026-03-01&quot;}" time="0.0804637">
+        </testcase>
+        <testcase classname="src/app/pages/admin/admin-dashboard.spec.ts" name="Tablero administrativo &gt; envía el periodo aplicado y permite volver a los últimos 30 días" time="0.079353">
+        </testcase>
+        <testcase classname="src/app/pages/admin/admin-dashboard.spec.ts" name="Tablero administrativo &gt; oculta cifras anteriores ante un error y permite reintentar" time="0.0781607">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/app/pages/admin/sanctions.spec.ts" timestamp="2026-12-07T17:15:56.024Z" tests="5" failures="0" errors="0" skipped="0" time="1.632452">
+        <testcase classname="src/app/pages/admin/sanctions.spec.ts" name="Sanciones y marcas &gt; vincula el usuario señalado y exige confirmación antes de aplicar" time="1.0996328">
+        </testcase>
+        <testcase classname="src/app/pages/admin/sanctions.spec.ts" name="Sanciones y marcas &gt; no permite usar un reporte que cambió o que no tiene usuario señalado" time="0.158582">
+        </testcase>
+        <testcase classname="src/app/pages/admin/sanctions.spec.ts" name="Sanciones y marcas &gt; valida el vencimiento obligatorio y el máximo de 365 días" time="0.1145697">
+        </testcase>
+        <testcase classname="src/app/pages/admin/sanctions.spec.ts" name="Sanciones y marcas &gt; muestra el conflicto del servidor y permite corregir sin borrar los datos" time="0.1929109">
+        </testcase>
+        <testcase classname="src/app/pages/admin/sanctions.spec.ts" name="Sanciones y marcas &gt; solo retira vigentes, requiere motivo y confirmación" time="0.0622056">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/app/pages/admin/staff-create.spec.ts" timestamp="2026-12-07T17:15:56.026Z" tests="3" failures="0" errors="0" skipped="0" time="0.8050533">
+        <testcase classname="src/app/pages/admin/staff-create.spec.ts" name="Alta de personal &gt; normaliza datos, omite opcionales vacíos y borra la contraseña después del alta" time="0.6536024">
+        </testcase>
+        <testcase classname="src/app/pages/admin/staff-create.spec.ts" name="Alta de personal &gt; rechaza contraseñas de más de 72 bytes aunque tengan menos caracteres" time="0.0822584">
+        </testcase>
+        <testcase classname="src/app/pages/admin/staff-create.spec.ts" name="Alta de personal &gt; bloquea el formulario si el servidor deniega el permiso de administrador principal" time="0.0685198">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/app/pages/admin/supplier-application-detail.spec.ts" timestamp="2026-12-07T17:15:56.027Z" tests="7" failures="0" errors="0" skipped="0" time="1.4863762">
+        <testcase classname="src/app/pages/admin/supplier-application-detail.spec.ts" name="SupplierApplicationDetailPage &gt; carga la solicitud y pide el enlace del primer documento" time="0.9422624">
+        </testcase>
+        <testcase classname="src/app/pages/admin/supplier-application-detail.spec.ts" name="SupplierApplicationDetailPage &gt; bloquea la aprobación y el rechazo final si faltan documentos por aprobar" time="0.1675339">
+        </testcase>
+        <testcase classname="src/app/pages/admin/supplier-application-detail.spec.ts" name="SupplierApplicationDetailPage &gt; permite aprobar cuando el contador de documentos pendientes llega a cero" time="0.0522435">
+        </testcase>
+        <testcase classname="src/app/pages/admin/supplier-application-detail.spec.ts" name="SupplierApplicationDetailPage &gt; exige un motivo para pedir corrección aunque la solicitud siga pendiente" time="0.0594094">
+        </testcase>
+        <testcase classname="src/app/pages/admin/supplier-application-detail.spec.ts" name="SupplierApplicationDetailPage &gt; permite pedir corrección con documentos pendientes y envía la nota de resolución" time="0.1185402">
+        </testcase>
+        <testcase classname="src/app/pages/admin/supplier-application-detail.spec.ts" name="SupplierApplicationDetailPage &gt; guarda el comentario del documento por separado y recarga el desglose" time="0.0694566">
+        </testcase>
+        <testcase classname="src/app/pages/admin/supplier-application-detail.spec.ts" name="SupplierApplicationDetailPage &gt; reinicia la comparación manual al seleccionar otro documento" time="0.072105">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/app/pages/support/support-case.spec.ts" timestamp="2026-12-07T17:15:56.029Z" tests="6" failures="0" errors="0" skipped="0" time="0.8775802">
+        <testcase classname="src/app/pages/support/support-case.spec.ts" name="SupportCase &gt; usa el ID del reporte para cargar el caso y el ID del servicio para cargar su historial" time="0.5806909">
+        </testcase>
+        <testcase classname="src/app/pages/support/support-case.spec.ts" name="SupportCase &gt; conserva el reporte si falla el historial y permite reintentar la consulta" time="0.0383046">
+        </testcase>
+        <testcase classname="src/app/pages/support/support-case.spec.ts" name="SupportCase &gt; guarda una nota interna y vuelve a consultar la bitácora del reporte" time="0.072194">
+        </testcase>
+        <testcase classname="src/app/pages/support/support-case.spec.ts" name="SupportCase &gt; pasa un reporte pendiente a revisión" time="0.1061894">
+        </testcase>
+        <testcase classname="src/app/pages/support/support-case.spec.ts" name="SupportCase &gt; requiere tipo y motivo para resolver y bloquea otra resolución al cerrar el caso" time="0.0371844">
+        </testcase>
+        <testcase classname="src/app/pages/support/support-case.spec.ts" name="SupportCase &gt; requiere un motivo para rechazar y lo envía sin tipo de resolución" time="0.0311509">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/app/pages/support/support-inbox.spec.ts" timestamp="2026-12-07T17:15:56.031Z" tests="5" failures="1" errors="0" skipped="0" time="1.1703042">
+        <testcase classname="src/app/pages/support/support-inbox.spec.ts" name="SupportInbox &gt; enlaza las sanciones con el reporte para cada rol" time="0.8087363">
+            <failure message="expected '/administrador/reportes-soporte/41' to be '/administrador/sanciones?reportId=41' // Object.is equality" type="AssertionError">
+AssertionError: expected '/administrador/reportes-soporte/41' to be '/administrador/sanciones?reportId=41' // Object.is equality
+
+Expected: "/administrador/sanciones?reportId=41"
+Received: "/administrador/reportes-soporte/41"
+
+ ❯ src/app/pages/support/support-inbox.spec.ts:67:39
+            </failure>
+        </testcase>
+        <testcase classname="src/app/pages/support/support-inbox.spec.ts" name="SupportInbox &gt; envía los filtros al servidor y vuelve a la primera página" time="0.0726527">
+        </testcase>
+        <testcase classname="src/app/pages/support/support-inbox.spec.ts" name="SupportInbox &gt; permite que Soporte tome un reporte y actualiza su asignación" time="0.0848028">
+        </testcase>
+        <testcase classname="src/app/pages/support/support-inbox.spec.ts" name="SupportInbox &gt; requiere un ID para que Administración asigne el reporte a Soporte" time="0.1390577">
+        </testcase>
+        <testcase classname="src/app/pages/support/support-inbox.spec.ts" name="SupportInbox &gt; recibe un aviso fuera del filtro activo y al abrirlo busca su folio" time="0.061384">
+        </testcase>
+    </testsuite>
+</testsuites>

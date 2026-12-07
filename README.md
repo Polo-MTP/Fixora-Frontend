@@ -106,6 +106,7 @@ En PowerShell, ejecuta todas las pruebas unitarias sin modo interactivo:
 
 ```powershell
 pnpm.cmd test --watch=false
+```
 
 ## Login web — FRONTENDAN-3
 La ruta /login envía el correo y la contraseña a POST /api/auth/login.
@@ -364,3 +365,13 @@ Para verificar la integración local, abre un reporte vinculado a un servicio co
 La restricción temporal impide nuevas solicitudes del cliente; las marcas son avisos de reputación, no cambios del estado global de la cuenta. Las fechas se muestran y capturan en hora local. El servidor conserva la autoridad sobre permisos y vigencia.
 
 Para probar con datos locales de prueba, abre un reporte con usuario señalado, aplica una marca, comprueba el filtro **Vigente** y retírala con motivo. Luego comprueba el filtro **Retirada**. No se modifican datos reales en las pruebas unitarias.
+
+## Entregas de Fernanda y documentación de pruebas
+
+El [registro de tickets de María Fernanda De la Cruz González](docs/pruebas/fernanda/README.md) reúne únicamente sus entregas desde Ferydlc: base de sesión del PR #5, FRONTENDAN-4, 5, 9, 11, 12, 13, 16, 19 y 20. Incluye las rutas, los contratos utilizados y el estado de cada PR al 7 de diciembre de 2026.
+
+Las entregas integradas cuentan con una [guía de usuario complementaria](docs/pruebas/fernanda/MANUAL_DE_USUARIO_FERNANDA.md), [casos de prueba con capturas reales de la interfaz](docs/pruebas/fernanda/CASOS_DE_PRUEBA_FERNANDA.md) y un [documento de pruebas de seguridad](docs/pruebas/fernanda/PRUEBAS_DE_SEGURIDAD_FERNANDA.md). Las capturas utilizan datos ficticios y respuestas locales simuladas; no sustituyen una prueba integrada con la API real. El [manual compartido](https://docs.google.com/document/d/1tnSo3c4K-PeFd84Nbrwilcb8QQpS-LNSRlhwQBEQ21Y/edit) ya incluye los apartados de Fernanda y se mantiene sin imágenes.
+
+La vista de `/estado-solicitud` ya consulta el estado y permite reenviar los documentos observados (PR #14). El resumen de `/administrador` ya obtiene sus cifras de la API (PR #30). Estas entregas posteriores actualizan las descripciones iniciales de las secciones anteriores.
+
+Los PR #17 y #18 continúan como borradores: faltan, respectivamente, la activación y suspensión global de cuentas con identificación de roles, y la programación de una fecha de vigencia futura. La revisión del backend actualizado sigue confirmando esas dependencias. Las rutas de esos dos PR no forman parte de `develop`.
