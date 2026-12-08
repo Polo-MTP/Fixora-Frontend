@@ -28,6 +28,7 @@ export class Login {
   errorMessage = signal('');
 
   showPassword = false;
+  sessionExpired = signal(this.route.snapshot.queryParamMap.get('expired') === '1');
   thirdFactorPending = signal(false);
   thirdFactorChallengeId = signal<string | null>(null);
 
@@ -36,10 +37,11 @@ export class Login {
 
     this.loading.set(true);
     this.errorMessage.set('');
+    this.sessionExpired.set(false);
     this.thirdFactorPending.set(false);
     this.thirdFactorChallengeId.set(null);
 
-    this.auth.login(this.email, this.password).subscribe({
+    this.auth.login(this.email.trim(), this.password).subscribe({
       next: (result: LoginResult) => {
         this.loading.set(false);
 

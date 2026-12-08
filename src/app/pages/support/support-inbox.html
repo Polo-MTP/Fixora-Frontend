@@ -1,0 +1,187 @@
+<section class="inbox" aria-labelledby="inbox-title">
+  <header class="heading">
+    <div>
+      <h1 id="inbox-title">Bandeja de reportes</h1>
+      <p>Consulta y asigna los reportes de soporte.</p>
+    </div>
+    <button type="button" [disabled]="loading() || saving()" (click)="refresh()">
+      Actualizar
+    </button>
+  </header>
+
+  @if (notices().length) {
+    <section class="card notices" aria-label="Avisos de reportes nuevos">
+      <p role="status">Reportes nuevos: {{ notices().length }}</p>
+      <ul>
+        @for (notice of notices(); track notice.id) {
+          <li>
+            <button type="button" [disabled]="loading() || saving()" (click)="viewNotice(notice)">
+              Ver {{ notice.folio }}
+            </button>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+
+  @if (noticesUnavailable()) {
+    <p role="status">Los avisos automáticos se volverán a consultar en la próxima actualización.</p>
+  }
+
+  <form class="card filters" (ngSubmit)="applyFilters()">
+    <label>
+      Estado
+      <select name="status" [(ngModel)]="filters.status">
+        <option value="">Todos</option>
+        @for (option of states | keyvalue; track option.key) {
+          <option [value]="option.key">{{ option.value }}</option>
+        }
+      </select>
+    </label>
+
+    <label>
+      Prioridad
+      <select name="priority" [(ngModel)]="filters.priority">
+        <option value="">Todas</option>
+        @for (option of priorities | keyvalue; track option.key) {
+          <option [value]="option.key">{{ option.value }}</option>
+        }
+      </select>
+    </label>
+
+    <label>
+      Categoría
+      <select name="category" [(ngModel)]="filters.category">
+        <option value="">Todas</option>
+        @for (option of categories | keyvalue; track option.key) {
+          <option [value]="option.key">{{ option.value }}</option>
+        }
+      </select>
+    </label>
+
+    <label>
+      Folio
+      <input name="search" [(ngModel)]="filters.search" placeholder="Buscar por folio" />
+    </label>
+
+    <div class="actions">
+      <button class="primary" type="submit" [disabled]="loading() || saving()">Filtrar</button>
+      <button type="button" [disabled]="loading() || saving()" (click)="clearFilters()">
+        Limpiar
+      </button>
+    </div>
+  </form>
+
+  @if (success()) {
+    <p class="feedback" role="status">{{ success() }}</p>
+  }
+
+  @if (assignment(); as report) {
+    <form class="card assignment" (ngSubmit)="confirmAssignment()">
+      <h2>{{ isAdmin ? 'Asignar' : 'Tomar' }} {{ report.folio }}</h2>
+      @if (isAdmin) {
+        <label>
+          ID de la persona de Soporte
+          <input name="assigneeId" inputmode="numeric" [(ngModel)]="assigneeId" [disabled]="saving()" />
+        </label>
+      } @else {
+        <p>El reporte quedará asignado a tu cuenta.</p>
+      }
+
+      @if (assignmentError()) {
+        <p class="error" role="alert">{{ assignmentError() }}</p>
+      }
+
+      <div class="actions">
+        <button class="primary" type="submit" [disabled]="saving()">
+          {{ saving() ? 'Guardando…' : 'Confirmar' }}
+        </button>
+        <button type="button" [disabled]="saving()" (click)="cancelAssignment()">Cancelar</button>
+      </div>
+    </form>
+  }
+
+  @if (loading()) {
+    <p class="card feedback" role="status">Cargando reportes…</p>
+  } @else if (error()) {
+    <div class="card feedback">
+      <p class="error" role="alert">{{ error() }}</p>
+      <button type="button" (click)="refresh()">Reintentar</button>
+    </div>
+  } @else if (result(); as inbox) {
+    @if (!inbox.items.length) {
+      <p class="card feedback">No hay reportes para estos filtros.</p>
+    } @else {
+      <div class="card">
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Reportes de soporte">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Reporte</th>
+                <th scope="col">Categoría</th>
+                <th scope="col">Prioridad</th>
+                <th scope="col">Estado</th>
+                <th scope="col">Asignado a</th>
+                <th scope="col">Acción</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (report of inbox.items; track report.id) {
+                <tr>
+                  <th scope="row">
+                    {{ report.folio }}
+                    <small>{{ report.created_at | date: 'dd/MM/yyyy HH:mm' }}</small>
+                    <small class="description">{{ report.description }}</small>
+                  </th>
+                  <td>{{ categories[report.category] }}</td>
+                  <td><span class="badge" [class.urgent]="report.priority === 'urgente'">{{ priorities[report.priority] }}</span></td>
+                  <td>{{ states[report.status] }}</td>
+                  <td>
+                    {{ report.assigned_to?.name || (report.assigned_to ? 'ID ' + report.assigned_to.id : 'Sin asignar') }}
+                  </td>
+                  <td>
+                    <div class="actions">
+                      <a
+                        [routerLink]="isAdmin
+                          ? ['/administrador/reportes-soporte', report.id]
+                          : ['/soporte/reportes', report.id]"
+                      >
+                        Ver detalle
+                      </a>
+
+                      @if (report.status !== 'resuelto' && report.status !== 'rechazado') {
+                        <button type="button" [disabled]="saving()" (click)="startAssignment(report)">
+                          {{ isAdmin ? 'Asignar' : 'Tomar reporte' }}
+                        </button>
+                      } @else {
+                        <span>Cerrado</span>
+                      }
+
+                      <a
+                        [routerLink]="isAdmin ? '/administrador/sanciones' : '/soporte/sanciones'"
+                        [queryParams]="{ reportId: report.id }"
+                      >
+                        Sanciones
+                      </a>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <nav class="pagination" aria-label="Paginación de reportes">
+          <span>Página {{ inbox.pagination.page }} de {{ inbox.pagination.total_pages }}</span>
+          <div class="actions">
+            <button type="button" [disabled]="saving() || inbox.pagination.page <= 1"
+              (click)="changePage(inbox.pagination.page - 1)">Anterior</button>
+            <button type="button" [disabled]="saving() || inbox.pagination.page >= inbox.pagination.total_pages"
+              (click)="changePage(inbox.pagination.page + 1)">Siguiente</button>
+          </div>
+        </nav>
+      </div>
+    }
+  }
+</section>
+

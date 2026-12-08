@@ -1,4 +1,4 @@
-@if (!isAdminPage()) {
+@if (!isPanelPage()) {
 <header>
   <a class="brand" routerLink="/" aria-label="Fixora, inicio">Fixora</a>
 
@@ -19,6 +19,6 @@
 </header>
 }
 
-<main [class.app-main--admin]="isAdminPage()">
+<main [class.app-main--admin]="isPanelPage()">
   <router-outlet />
 </main>

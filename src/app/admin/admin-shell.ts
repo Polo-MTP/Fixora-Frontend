@@ -35,11 +35,25 @@ import { SessionService } from '../auth/session.service';
 
           <span class="nav-disabled"><span aria-hidden="true">♙</span> Proveedores</span>
           <span class="nav-disabled"><span aria-hidden="true">♧</span> Clientes</span>
-          <span class="nav-disabled"><span aria-hidden="true">$</span> Pagos y comisiones</span>
+          <a
+            routerLink="/administrador/pagos-comisiones"
+            routerLinkActive="active"
+            ariaCurrentWhenActive="page"
+          >
+            <span aria-hidden="true">$</span> Pagos y comisiones
+          </a>
           <span class="nav-disabled"><span aria-hidden="true">◇</span> Adeudos</span>
           <a routerLink="/administrador/categorias" routerLinkActive="active"><span aria-hidden="true">⌑</span> Categorías</a>
           <span class="nav-disabled"><span aria-hidden="true">◉</span> Patrocinados</span>
           <a routerLink="/administrador/equipo" routerLinkActive="active"><span aria-hidden="true">♙</span> Equipo</a>
+          <a
+            routerLink="/administrador/reportes-soporte"
+            routerLinkActive="active"
+            ariaCurrentWhenActive="page"
+          >
+            Reportes de soporte
+          </a>
+          <a routerLink="/administrador/sanciones" routerLinkActive="active" ariaCurrentWhenActive="page">Sanciones y marcas</a>
           <span class="nav-disabled"><span aria-hidden="true">⚙</span> Configuración</span>
           <span class="nav-disabled"><span aria-hidden="true">◷</span> Bitácora</span>
         </nav>
@@ -50,7 +64,7 @@ import { SessionService } from '../auth/session.service';
             <strong>Administración</strong>
             <span>{{ session.current()?.role || 'Administrador' }}</span>
           </div>
-          <button type="button" class="logout" (click)="logout()" aria-label="Cerrar sesión">
+          <button type="button" class="logout" (click)="logout()" aria-label="Cerrar sesión" title="Cerrar sesión">
             ↪
           </button>
         </div>
@@ -74,6 +88,8 @@ import { SessionService } from '../auth/session.service';
     }
 
     .sidebar {
+      box-sizing: border-box;
+      overflow-y: auto;
       position: sticky;
       top: 0;
       display: flex;
@@ -182,7 +198,6 @@ import { SessionService } from '../auth/session.service';
       nav { display: flex; overflow-x: auto; }
       nav a, .nav-disabled { flex: 0 0 auto; }
       .nav-disabled { display: none; }
-      .sidebar-footer { display: none; }
       .admin-main { padding: 1rem 0.7rem; }
     }
   `,
@@ -194,8 +209,8 @@ export class AdminShell {
 
   logout(): void {
     this.auth.logout().subscribe({
-      complete: () => void this.router.navigateByUrl('/login'),
-      error: () => void this.router.navigateByUrl('/login'),
+      complete: () => void this.router.navigateByUrl('/login', { replaceUrl: true }),
+      error: () => void this.router.navigateByUrl('/login', { replaceUrl: true }),
     });
   }
 }

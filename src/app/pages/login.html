@@ -44,6 +44,12 @@
                     }
                 </label>
 
+                @if (sessionExpired()) {
+                <p class="form-message" role="status">
+                    Tu sesión expiró. Inicia sesión nuevamente.
+                </p>
+                }
+
                 @if (errorMessage()) {
                 <p class="form-message form-message--error" role="alert">
                     {{ errorMessage() }}
@@ -63,6 +69,10 @@
                     }
                 </button>
             </form>
+
+            <p class="login-card__help">
+                <a routerLink="/recuperar-contrasena">¿Olvidaste tu contraseña?</a>
+            </p>
 
             <p class="login-card__help">
                 ¿Buscas ofrecer tus servicios?

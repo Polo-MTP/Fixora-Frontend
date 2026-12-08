@@ -1,0 +1,305 @@
+@if (isAdmin) {
+  <app-admin-shell><ng-container [ngTemplateOutlet]="content" /></app-admin-shell>
+} @else {
+  <main class="support-page">
+    <a routerLink="/soporte">Volver a la bandeja de soporte</a
+    ><ng-container [ngTemplateOutlet]="content" />
+  </main>
+}
+<ng-template #content>
+  <header>
+    <p class="eyebrow">Atención de reportes</p>
+    <h1>Sanciones y marcas de usuarios</h1>
+    <p>Consulta las sanciones vigentes, aplica una ligada a un reporte y registra su retiro.</p>
+  </header>
+  <p class="notice">
+    La restricción temporal impide al cliente crear nuevas solicitudes. Las marcas de reputación y
+    usuario problemático sirven como avisos; no suspenden la cuenta.
+  </p>
+  @if (success()) {
+    <p class="success" role="status">{{ success() }}</p>
+  }
+  @if (formError()) {
+    <p class="error" role="alert">{{ formError() }}</p>
+  }
+
+  <section class="card" aria-labelledby="apply-title">
+    <h2 id="apply-title">Aplicar sanción</h2>
+    <form class="filters" (ngSubmit)="lookupReport()">
+      <label for="report-id"
+        >ID del reporte<input
+          id="report-id"
+          name="reportId"
+          inputmode="numeric"
+          [(ngModel)]="reportId"
+          (ngModelChange)="reportChanged()"
+          [disabled]="busy() || !!confirmation()"
+      /></label>
+      <button type="submit" [disabled]="busy() || !!confirmation()">
+        {{ lookingUp() ? 'Consultando…' : 'Consultar reporte' }}
+      </button>
+    </form>
+    @if (report(); as selected) {
+      <div class="report-context">
+        <strong>{{ selected.folio }}</strong>
+        <p class="comment">{{ selected.description }}</p>
+        <p>Usuario señalado: {{ selected.reported_id || 'No identificado' }}</p>
+      </div>
+      @if (selected.reported_id) {
+        <form (ngSubmit)="prepareApply()">
+          <fieldset [disabled]="busy() || !!confirmation()">
+            <div class="grid">
+              <label
+                >Tipo de sanción<select name="sanctionType" [(ngModel)]="type">
+                  @for (option of typeOptions; track option.value) {
+                    <option [value]="option.value">{{ option.label }}</option>
+                  }
+                </select></label
+              >
+              <label
+                >Vencimiento {{ type === 'restriccion_temporal' ? '(obligatorio)' : '(opcional)'
+                }}<input
+                  name="endsAt"
+                  type="datetime-local"
+                  [(ngModel)]="endsAt"
+                  [required]="type === 'restriccion_temporal'"
+                /><small
+                  >Hora local. Restricciones de hasta 365 días; las marcas pueden no vencer.</small
+                ></label
+              >
+            </div>
+            <label class="reason-field"
+              >Motivo<textarea
+                name="reason"
+                [(ngModel)]="reason"
+                rows="3"
+                minlength="5"
+                maxlength="1000"
+                required
+              ></textarea>
+            </label>
+            <div class="actions"><button type="submit">Revisar sanción</button></div>
+          </fieldset>
+        </form>
+      }
+    }
+  </section>
+
+  @if (liftTarget(); as sanction) {
+    <section class="card" aria-labelledby="lift-title">
+      <h2 id="lift-title">Retirar sanción {{ sanction.id }}</h2>
+      <p>{{ types[sanction.type] }} · Usuario {{ sanction.user_id }}</p>
+      <p class="comment">{{ sanction.reason }}</p>
+      <form (ngSubmit)="prepareLift()">
+        <fieldset [disabled]="busy() || !!confirmation()">
+          <label
+            >Motivo del retiro<textarea
+              name="liftReason"
+              [(ngModel)]="liftReason"
+              minlength="5"
+              maxlength="1000"
+              rows="3"
+              required
+            ></textarea>
+          </label>
+          <div class="actions">
+            <button type="submit">Revisar retiro</button
+            ><button type="button" class="secondary" (click)="liftTarget.set(null)">
+              Cancelar
+            </button>
+          </div>
+        </fieldset>
+      </form>
+    </section>
+  }
+  @if (confirmation(); as action) {
+    <section class="card confirmation" aria-labelledby="confirm-title">
+      <h2 id="confirm-title">
+        {{ action.kind === 'apply' ? 'Confirmar aplicación' : 'Confirmar retiro' }}
+      </h2>
+      @if (action.kind === 'apply') {
+        <p>
+          {{ types[action.input.type] }} · Usuario {{ action.input.user_id }} · Reporte
+          {{ action.folio }}
+        </p>
+        <p class="comment">{{ action.input.reason }}</p>
+        <p>
+          Vencimiento:
+          {{
+            action.input.ends_at
+              ? (action.input.ends_at | date: 'dd/MM/yyyy HH:mm')
+              : 'Sin vencimiento'
+          }}
+        </p>
+      } @else {
+        <p>Sanción {{ action.sanction.id }} · Usuario {{ action.sanction.user_id }}</p>
+        <p class="comment">{{ action.reason }}</p>
+      }
+      <div class="actions">
+        <button type="button" (click)="confirm()" [disabled]="busy()">
+          {{ saving() ? 'Guardando…' : 'Confirmar' }}</button
+        ><button
+          type="button"
+          class="secondary"
+          (click)="confirmation.set(null)"
+          [disabled]="busy()"
+        >
+          Cancelar
+        </button>
+      </div>
+    </section>
+  }
+  <section class="card" aria-labelledby="list-title">
+    <h2 id="list-title">Consulta de sanciones</h2>
+    <form class="filters" (ngSubmit)="applyFilters()">
+      <label
+        >Usuario (ID)<input
+          name="userId"
+          inputmode="numeric"
+          [(ngModel)]="filters.userId"
+          [disabled]="busy() || !!confirmation()"
+      /></label>
+      <label
+        >Tipo<select
+          name="filterType"
+          [(ngModel)]="filters.type"
+          [disabled]="busy() || !!confirmation()"
+        >
+          <option value="">Todos</option>
+          @for (option of typeOptions; track option.value) {
+            <option [value]="option.value">{{ option.label }}</option>
+          }
+        </select></label
+      >
+      <label
+        >Estado<select
+          name="status"
+          [(ngModel)]="filters.status"
+          [disabled]="busy() || !!confirmation()"
+        >
+          <option value="">Todos</option>
+          @for (option of statusOptions; track option.value) {
+            <option [value]="option.value">{{ option.label }}</option>
+          }
+        </select></label
+      >
+      <button type="submit" [disabled]="busy() || !!confirmation()">Filtrar</button>
+      <button
+        type="button"
+        class="secondary"
+        (click)="clearFilters()"
+        [disabled]="busy() || !!confirmation()"
+      >
+        Limpiar
+      </button>
+      <button
+        type="button"
+        class="secondary"
+        (click)="refresh()"
+        [disabled]="busy() || !!confirmation()"
+      >
+        Actualizar
+      </button>
+    </form>
+    @if (loading()) {
+      <p role="status">Cargando sanciones…</p>
+    } @else if (error()) {
+      <p class="error" role="alert">{{ error() }}</p>
+      <button type="button" (click)="refresh()" [disabled]="busy()">Reintentar</button>
+    } @else if (result(); as data) {
+      <p class="muted">{{ data.pagination.total }} sanciones encontradas</p>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Listado de sanciones">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Sanción</th>
+              <th scope="col">Usuario / reporte</th>
+              <th scope="col">Motivo</th>
+              <th scope="col">Vigencia</th>
+              <th scope="col">Estado</th>
+              <th scope="col">Acción</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (sanction of data.items; track sanction.id) {
+              <tr>
+                <th scope="row">
+                  {{ types[sanction.type]
+                  }}<small
+                    >ID {{ sanction.id }} ·
+                    {{ sanction.source === 'manual' ? 'Manual' : 'Automática' }}</small
+                  >
+                </th>
+                <td>
+                  Usuario {{ sanction.user_id
+                  }}<small>Reporte {{ sanction.report_id || 'Sin vínculo' }}</small>
+                </td>
+                <td class="comment">
+                  {{ sanction.reason }}
+                  @if (sanction.lift_reason) {
+                    <small>Retiro: {{ sanction.lift_reason }}</small>
+                  }
+                </td>
+                <td>
+                  {{ sanction.starts_at | date: 'dd/MM/yyyy HH:mm'
+                  }}<small
+                    >Hasta:
+                    {{
+                      sanction.ends_at
+                        ? (sanction.ends_at | date: 'dd/MM/yyyy HH:mm')
+                        : 'Sin vencimiento'
+                    }}</small
+                  >
+                  @if (sanction.lifted_at) {
+                    <small>Retirada: {{ sanction.lifted_at | date: 'dd/MM/yyyy HH:mm' }}</small>
+                  }
+                </td>
+                <td>{{ statuses[sanction.status] }}</td>
+                <td>
+                  @if (sanction.status === 'vigente') {
+                    <button
+                      type="button"
+                      class="secondary"
+                      (click)="startLift(sanction)"
+                      [disabled]="busy() || !!confirmation()"
+                    >
+                      Retirar
+                    </button>
+                  } @else {
+                    <span>Sin acciones</span>
+                  }
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="6">No hay sanciones para estos filtros.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      @if (data.pagination.total_pages > 0) {
+        <nav class="actions" aria-label="Paginación de sanciones">
+          <button
+            type="button"
+            class="secondary"
+            (click)="changePage(data.pagination.page - 1)"
+            [disabled]="busy() || !!confirmation() || data.pagination.page <= 1"
+          >
+            Anterior</button
+          ><span>Página {{ data.pagination.page }} de {{ data.pagination.total_pages }}</span
+          ><button
+            type="button"
+            class="secondary"
+            (click)="changePage(data.pagination.page + 1)"
+            [disabled]="
+              busy() || !!confirmation() || data.pagination.page >= data.pagination.total_pages
+            "
+          >
+            Siguiente
+          </button>
+        </nav>
+      }
+    }
+  </section>
+</ng-template>

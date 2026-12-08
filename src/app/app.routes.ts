@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 
-import { authGuard, roleGuard } from './auth/session.guards';
+import { authGuard, guestGuard, roleGuard } from './auth/session.guards';
 
 
 export const routes: Routes = [
@@ -11,7 +11,18 @@ export const routes: Routes = [
   },
   {
     path: 'login',
+    canActivate: [guestGuard],
     loadComponent: () => import('./pages/login').then((m) => m.Login),
+  },
+  {
+    path: 'recuperar-contrasena',
+    loadComponent: () =>
+      import('./pages/recover-password').then((m) => m.RecoverPassword),
+  },
+  {
+    path: 'restablecer-contrasena',
+    loadComponent: () =>
+      import('./pages/reset-password').then((m) => m.ResetPassword),
   },
   {
     path: 'inicio',
@@ -57,7 +68,7 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/admin/staff-create').then(m => m.StaffCreate),
   },
 
-  ...(['cliente', 'proveedor', 'gerente', 'empleado', 'soporte'] as const).map((role) => ({
+  ...(['cliente', 'proveedor', 'gerente', 'empleado'] as const).map((role) => ({
     path: role,
     data: { roles: [role] },
     canActivate: [roleGuard],
@@ -89,6 +100,68 @@ export const routes: Routes = [
     path: 'estado-solicitud',
     loadComponent: () =>
       import('./pages/application-status').then((m) => m.ApplicationStatus),
+  },
+  {
+    path: 'administrador/pagos-comisiones',
+    canActivate: [roleGuard],
+    data: { roles: ['administrador'] },
+    loadComponent: () =>
+      import('./pages/admin/admin-income').then((m) => m.AdminIncomePage),
+  },
+  {
+    path: 'soporte',
+    canActivate: [roleGuard],
+    data: { roles: ['soporte'] },
+    loadComponent: () =>
+      import('./pages/support/support-workspace').then((m) => m.SupportWorkspace),
+    children: [
+      {
+        path: '',
+        pathMatch: 'full',
+        loadComponent: () =>
+          import('./pages/support/support-inbox').then((m) => m.SupportInbox),
+      },
+      {
+        path: 'reportes/:reportId',
+        data: { backUrl: '/soporte' },
+        loadComponent: () =>
+          import('./pages/support/support-case').then((m) => m.SupportCase),
+      },
+    ],
+  },
+  {
+    path: 'administrador/sanciones',
+    canActivate: [roleGuard],
+    data: { roles: ['administrador'] },
+    loadComponent: () => import('./pages/admin/sanctions').then(m => m.Sanctions),
+  },
+  {
+    path: 'soporte/sanciones',
+    canActivate: [roleGuard],
+    data: { roles: ['soporte'] },
+    loadComponent: () => import('./pages/admin/sanctions').then(m => m.Sanctions),
+  },
+  {
+    path: 'administrador/reportes-soporte',
+    canActivate: [roleGuard],
+    data: { roles: ['administrador'] },
+    loadComponent: () =>
+      import('./pages/admin/admin-support-inbox').then((m) => m.AdminSupportInbox),
+    children: [
+      {
+        path: '',
+        pathMatch: 'full',
+        data: { assignmentMode: 'admin' },
+        loadComponent: () =>
+          import('./pages/support/support-inbox').then((m) => m.SupportInbox),
+      },
+      {
+        path: ':reportId',
+        data: { backUrl: '/administrador/reportes-soporte' },
+        loadComponent: () =>
+          import('./pages/support/support-case').then((m) => m.SupportCase),
+      },
+    ],
   },
   {
     path: '**',

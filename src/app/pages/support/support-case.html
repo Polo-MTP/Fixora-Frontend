@@ -1,0 +1,312 @@
+<section class="case">
+  <a [routerLink]="backUrl">← Volver a la bandeja</a>
+
+  @if (loading() && !report()) {
+    <p role="status">Cargando reporte…</p>
+  }
+  @if (loadError()) {
+    <p class="error" role="alert">{{ loadError() }}</p>
+    <button type="button" (click)="loadReport()" [disabled]="loading()">Reintentar</button>
+  }
+
+  @if (report(); as item) {
+    <header class="case-header">
+      <div>
+        <h1>{{ item.folio }}</h1>
+        <p>{{ item.description }}</p>
+      </div>
+      <span class="badge">{{ statuses[item.status] }} · {{ priorities[item.priority] }}</span>
+    </header>
+
+    <div class="case-grid">
+      <div class="stack">
+        @if (historyLoading()) {
+          <p role="status">Cargando historial del servicio…</p>
+        }
+        @if (historyError()) {
+          <section class="card">
+            <p class="error" role="alert">{{ historyError() }}</p>
+            @if (item.request; as request) {
+              <button type="button" (click)="loadHistory(request.id)">Reintentar historial</button>
+            }
+          </section>
+        }
+        @if (!item.request) {
+          <p class="card">Este reporte no tiene un servicio asociado.</p>
+        }
+
+        @if (history(); as service) {
+          <section class="card">
+            <h2>Servicio #{{ item.request?.id }}</h2>
+            <p>{{ service.request.category.name }} · {{ service.request.status }}</p>
+            <p>Cliente: {{ service.request.client.name ?? 'Sin nombre registrado' }}</p>
+            <p>Técnico: {{ service.request.technician?.name ?? 'Sin asignar' }}</p>
+            @if (service.request.address) {
+              <p>{{ service.request.address }}</p>
+            }
+
+            <dl class="metrics">
+              <div><dt>Aceptación</dt><dd>{{ service.durations.to_accept_minutes ?? '—' }} min</dd></div>
+              <div><dt>Traslado</dt><dd>{{ service.durations.to_arrive_minutes ?? '—' }} min</dd></div>
+              <div><dt>Servicio</dt><dd>{{ service.durations.service_minutes ?? '—' }} min</dd></div>
+              <div><dt>Total</dt><dd>{{ service.durations.total_minutes ?? '—' }} min</dd></div>
+            </dl>
+          </section>
+
+          <section class="card">
+            <h2>Puntos de ubicación</h2>
+            <ul class="entries">
+              @for (point of service.locations; track $index) {
+                <li>
+                  <strong>{{ point.label }}</strong>
+                  <span>
+                    {{ point.latitude | number:'1.5-5' }},
+                    {{ point.longitude | number:'1.5-5' }}
+                  </span>
+                  @if (point.at) {
+                    <small>{{ point.at | date:'medium' }}</small>
+                  }
+                </li>
+              } @empty {
+                <li>No hay puntos registrados.</li>
+              }
+            </ul>
+            @if (service.audit.arrival_distance_m !== null) {
+              <p>Distancia al registrar llegada: {{ service.audit.arrival_distance_m }} m</p>
+            }
+            @if (service.audit.completion_distance_m !== null) {
+              <p>Distancia al cerrar el servicio: {{ service.audit.completion_distance_m }} m</p>
+            }
+          </section>
+
+          <section class="card">
+            <h2>Línea de tiempo</h2>
+
+            @if (service.chat.content_hidden_reason) {
+              <p>La API no incluye el contenido del chat para este servicio.</p>
+            } @else if (service.chat.truncated) {
+              <p>Se muestra una parte de los {{ service.chat.messages_total }} mensajes registrados.</p>
+            }
+
+            <ol class="entries timeline">
+              @for (event of service.timeline; track $index) {
+                <li>
+                  <time [attr.datetime]="event.at">{{ event.at | date:'medium' }}</time>
+                  <strong>{{ event.title }}</strong>
+                  @if (event.actor?.name; as name) {
+                    <small>{{ name }}</small>
+                  }
+
+                  @if (event.type === 'cancelacion') {
+                    <p>{{ detailText(event.details['reason']) || 'Sin motivo registrado.' }}</p>
+                  }
+                  @if (event.kind === 'mensaje') {
+                    <p>{{ detailText(event.details['text']) }}</p>
+                    @if (event.details['attachments_count']) {
+                      <small>Adjuntos registrados: {{ event.details['attachments_count'] }}</small>
+                    }
+                  }
+                  @if (event.type === 'pago') {
+                    @if (detailText(event.details['reference']); as reference) {
+                      <p>Referencia: {{ reference }}</p>
+                    }
+                    @if (detailText(event.details['rejection_reason']); as reason) {
+                      <p>Motivo del rechazo: {{ reason }}</p>
+                    }
+                  }
+                  @if (event.type === 'evidencia') {
+                    @if (detailText(event.details['caption']); as caption) {
+                      <p>{{ caption }}</p>
+                    }
+                    @if (detailText(event.details['url']); as url) {
+                      <a [href]="url" target="_blank" rel="noopener noreferrer">Abrir evidencia</a>
+                    } @else {
+                      <small>Archivo no disponible.</small>
+                    }
+                  }
+                </li>
+              } @empty {
+                <li>No hay eventos registrados.</li>
+              }
+            </ol>
+          </section>
+        }
+      </div>
+
+      <aside class="stack">
+        <section class="card">
+          <h2>Atención del reporte</h2>
+          <p>Responsable: {{ item.assigned_to ? '#' + item.assigned_to : 'Sin asignar' }}</p>
+          <p>
+            Área responsable:
+            {{ item.responsible === 'administrador'
+              ? 'Administrador'
+              : 'Soporte' }}
+          </p>
+
+          @if (item.escalated_at) {
+            <p>
+              Escalado el:
+              {{ item.escalated_at | date:'short' }}
+            </p>
+          }
+
+          @if (actionError()) {
+            <p class="error" role="alert">{{ actionError() }}</p>
+          }
+          @if (notice()) {
+            <p role="status">{{ notice() }}</p>
+          }
+
+          @if (item.status === 'pendiente' || item.status === 'en_revision') {
+            <form class="stack" (ngSubmit)="saveComment()">
+              <label for="case-comment">Comentario</label>
+              <textarea id="case-comment" name="comment" rows="3" maxlength="2000"
+                [(ngModel)]="comment"></textarea>
+              <label class="checkbox">
+                <input type="checkbox" name="internal" [(ngModel)]="internal" />
+                Nota interna
+              </label>
+              <button type="submit" [disabled]="saving() || loading() || !comment.trim()">
+                Guardar comentario
+              </button>
+            </form>
+
+            <div class="stack actions">
+              @if (item.status === 'pendiente') {
+                <button type="button" (click)="startReview()" [disabled]="saving() || loading()">
+                  Pasar a revisión
+                </button>
+              }
+
+              <label for="resolution-type">Tipo de resolución</label>
+              <select id="resolution-type" [(ngModel)]="resolutionType">
+                <option value="">Selecciona un tipo</option>
+                @for (type of resolutions | keyvalue; track type.key) {
+                  <option [value]="type.key">{{ type.value }}</option>
+                }
+              </select>
+
+              <label for="case-decision">Motivo de la decisión</label>
+              <textarea id="case-decision" rows="3" maxlength="2000" [(ngModel)]="decision"></textarea>
+
+              <button type="button" class="primary" (click)="finish(false)"
+                [disabled]="saving() || loading() || !resolutionType || !decision.trim()">
+                Resolver caso
+              </button>
+              <button type="button" (click)="finish(true)"
+                [disabled]="saving() || loading() || !decision.trim()">
+                Rechazar caso
+              </button>
+
+              @if (item.responsible === 'administrador') {
+                <p class="feedback">
+                  Este reporte ya fue escalado al Administrador.
+                </p>
+              } @else {
+                <form class="stack escalation-form" (ngSubmit)="escalate()">
+                  <h3>Escalar al Administrador</h3>
+
+                  <label for="escalation-reason">
+                    Motivo del escalamiento
+                  </label>
+
+                  <textarea
+                    id="escalation-reason"
+                    name="escalationReason"
+                    rows="3"
+                    maxlength="2000"
+                    [(ngModel)]="escalationReason"
+                    placeholder="Explica por qué debe revisarlo Administración."
+                  ></textarea>
+
+                  <label for="escalation-admin">
+                    ID del Administrador (opcional)
+                  </label>
+
+                  <input
+                    id="escalation-admin"
+                    name="escalationAdminId"
+                    inputmode="numeric"
+                    [(ngModel)]="escalationAdminId"
+                    placeholder="Ejemplo: 12"
+                  />
+
+                  <label for="escalation-priority">
+                    Prioridad (opcional)
+                  </label>
+
+                  <select
+                    id="escalation-priority"
+                    name="escalationPriority"
+                    [(ngModel)]="escalationPriority"
+                  >
+                    <option value="">Conservar prioridad actual</option>
+                    @for (priority of priorities | keyvalue; track priority.key) {
+                      <option [value]="priority.key">
+                        {{ priority.value }}
+                      </option>
+                    }
+                  </select>
+
+                  <button
+                    type="submit"
+                    [disabled]="
+                      saving() ||
+                      loading() ||
+                      escalationReason.trim().length < 5
+                    "
+                  >
+                    Escalar al Administrador
+                  </button>
+                </form>
+              }
+            </div>
+          } @else {
+            <p>Decisión: {{ item.resolution_type ? resolutions[item.resolution_type] : statuses[item.status] }}</p>
+            @if (item.resolution_note) {
+              <p>{{ item.resolution_note }}</p>
+            }
+          }
+        </section>
+
+        <section class="card">
+          <h2>Evidencias del reporte</h2>
+          <ul class="entries">
+            @for (file of item.evidence; track file.id) {
+              <li>
+                @if (file.url; as url) {
+                  <a [href]="url" target="_blank" rel="noopener noreferrer">Abrir evidencia #{{ file.id }}</a>
+                } @else {
+                  <span>Evidencia #{{ file.id }} no disponible</span>
+                }
+                <small>{{ file.mime_type }} · {{ file.created_at | date:'short' }}</small>
+              </li>
+            } @empty {
+              <li>No hay evidencias adjuntas.</li>
+            }
+          </ul>
+        </section>
+
+        <section class="card">
+          <h2>Bitácora del reporte</h2>
+          <ol class="entries">
+            @for (event of item.events; track event.id) {
+              <li>
+                <strong>{{ event.author_name }} @if (event.is_internal) { · Nota interna }</strong>
+                <small>{{ event.created_at | date:'short' }}</small>
+                @if (event.to_status) {
+                  <p>{{ statuses[event.to_status] }}</p>
+                }
+                <p>{{ event.body || event.type }}</p>
+              </li>
+            } @empty {
+              <li>No hay movimientos registrados.</li>
+            }
+          </ol>
+        </section>
+      </aside>
+    </div>
+  }
+</section>
+

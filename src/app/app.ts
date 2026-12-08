@@ -13,27 +13,30 @@ import { SessionService } from './auth/session.service';
 })
 export class App {
   readonly session = inject(SessionService);
-  readonly isAdminPage = signal(false);
+  readonly isPanelPage = signal(false);
 
   private readonly auth = inject(AuthApi);
   private readonly router = inject(Router);
 
   constructor() {
-    this.updateAdminLayout(this.router.url);
+    this.updatePanelLayout(this.router.url);
 
     this.router.events
       .pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd))
-      .subscribe((event) => this.updateAdminLayout(event.urlAfterRedirects));
+      .subscribe((event) => this.updatePanelLayout(event.urlAfterRedirects));
   }
 
   logout(): void {
     this.auth.logout().subscribe({
-      complete: () => void this.router.navigateByUrl('/login'),
-      error: () => void this.router.navigateByUrl('/login'),
+      complete: () => void this.router.navigateByUrl('/login', { replaceUrl: true }),
+      error: () => void this.router.navigateByUrl('/login', { replaceUrl: true }),
     });
   }
 
-  private updateAdminLayout(url: string): void {
-    this.isAdminPage.set(url.startsWith('/administrador'));
+  private updatePanelLayout(url: string): void {
+    const path = url.split(/[?#]/, 1)[0];
+    const section = path.split('/')[1];
+
+    this.isPanelPage.set(section === 'administrador' || section === 'soporte');
   }
 }
