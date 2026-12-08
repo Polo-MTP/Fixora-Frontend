@@ -64,7 +64,7 @@ import { SessionService } from '../auth/session.service';
             <strong>Administración</strong>
             <span>{{ session.current()?.role || 'Administrador' }}</span>
           </div>
-          <button type="button" class="logout" (click)="logout()" aria-label="Cerrar sesión">
+          <button type="button" class="logout" (click)="logout()" aria-label="Cerrar sesión" title="Cerrar sesión">
             ↪
           </button>
         </div>
@@ -198,7 +198,6 @@ import { SessionService } from '../auth/session.service';
       nav { display: flex; overflow-x: auto; }
       nav a, .nav-disabled { flex: 0 0 auto; }
       .nav-disabled { display: none; }
-      .sidebar-footer { display: none; }
       .admin-main { padding: 1rem 0.7rem; }
     }
   `,
@@ -210,8 +209,8 @@ export class AdminShell {
 
   logout(): void {
     this.auth.logout().subscribe({
-      complete: () => void this.router.navigateByUrl('/login'),
-      error: () => void this.router.navigateByUrl('/login'),
+      complete: () => void this.router.navigateByUrl('/login', { replaceUrl: true }),
+      error: () => void this.router.navigateByUrl('/login', { replaceUrl: true }),
     });
   }
 }

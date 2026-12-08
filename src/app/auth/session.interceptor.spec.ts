@@ -1,7 +1,8 @@
 import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
+import { vi } from 'vitest';
 
 import { routes } from '../app.routes';
 import { sessionInterceptor } from './session.interceptor';
@@ -11,6 +12,7 @@ describe('sessionInterceptor', () => {
   let client: HttpClient;
   let http: HttpTestingController;
   let session: SessionService;
+  let router: Router;
 
   beforeEach(() => {
     sessionStorage.clear();
@@ -24,6 +26,7 @@ describe('sessionInterceptor', () => {
     client = TestBed.inject(HttpClient);
     http = TestBed.inject(HttpTestingController);
     session = TestBed.inject(SessionService);
+    router = TestBed.inject(Router);
     session.save({ accessToken: 'old-access', refreshToken: 'old-refresh', role: 'cliente' });
   });
 
@@ -73,10 +76,32 @@ describe('sessionInterceptor', () => {
     expect(session.current()?.accessToken).toBe('old-access');
   });
 
-  it('clears the session when the refresh token is rejected', () => {
+  it('clears the session and redirects to /login when the refresh token is rejected', () => {
+    const navigateSpy = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+
     client.get('/api/me').subscribe({ error: () => undefined });
     http.expectOne('/api/me').flush({}, { status: 401, statusText: 'Unauthorized' });
     http.expectOne('/api/auth/refresh').flush({}, { status: 401, statusText: 'Unauthorized' });
+
     expect(session.current()).toBeNull();
+    expect(sessionStorage.getItem('fixora-session')).toBeNull();
+    expect(navigateSpy).toHaveBeenCalledWith(['/login'], {
+      queryParams: { returnUrl: '/', expired: '1' },
+      replaceUrl: true,
+    });
+  });
+
+  it('clears the session and redirects to /login even when refresh fails with 500', () => {
+    const navigateSpy = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+
+    client.get('/api/me').subscribe({ error: () => undefined });
+    http.expectOne('/api/me').flush({}, { status: 401, statusText: 'Unauthorized' });
+    http.expectOne('/api/auth/refresh').flush({}, { status: 500, statusText: 'Server Error' });
+
+    expect(session.current()).toBeNull();
+    expect(navigateSpy).toHaveBeenCalledWith(['/login'], {
+      queryParams: { returnUrl: '/', expired: '1' },
+      replaceUrl: true,
+    });
   });
 });

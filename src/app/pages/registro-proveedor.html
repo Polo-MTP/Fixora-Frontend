@@ -52,9 +52,12 @@
       @if (receipt(); as confirmation) {
         <section class="registration-panel" aria-labelledby="submission-title">
           <h2 id="submission-title">Recibimos tu solicitud</h2>
-          <p>Revisaremos tus datos y te enviaremos el resultado por correo electrónico.</p>
+          <p>Tu solicitud fue enviada correctamente. Revisaremos tus datos y te enviaremos el resultado por correo electrónico.</p>
           <p>Folio de solicitud: <strong>{{ confirmation.id }}</strong></p>
-          <a class="primary-button" routerLink="/">Volver al inicio</a>
+          <div class="form-actions">
+            <a class="secondary-button" routerLink="/estado-solicitud">Consultar estado de solicitud</a>
+            <a class="primary-button" routerLink="/">Volver al inicio</a>
+          </div>
         </section>
       } @else if (currentStep === 1) {
         <div class="registration-panel registration-panel--intro">

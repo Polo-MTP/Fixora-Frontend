@@ -8,9 +8,34 @@ export interface Session {
 
 const STORAGE_KEY = 'fixora-session';
 
+const ROLE_HOMES: Record<string, string> = {
+  administrador: '/administrador',
+  soporte: '/soporte',
+  proveedor: '/proveedor',
+  cliente: '/cliente',
+  gerente: '/gerente',
+  empleado: '/empleado',
+};
+
+export function defaultRouteForRole(role?: string | null, status?: string | null): string {
+  const normalizedRole = role?.trim().toLowerCase() ?? '';
+  const normalizedStatus = status?.trim().toUpperCase() ?? '';
+
+  if (normalizedRole === 'proveedor' && normalizedStatus === 'POR_APROBAR') {
+    return '/estado-solicitud';
+  }
+
+  return ROLE_HOMES[normalizedRole] ?? '/inicio';
+}
+
 @Injectable({ providedIn: 'root' })
 export class SessionService {
   readonly current = signal<Session | null>(this.restore());
+
+  isAuthenticated(): boolean {
+    const session = this.current();
+    return Boolean(session?.accessToken && session?.refreshToken);
+  }
 
   save(session: Session): void {
     this.current.set(session);

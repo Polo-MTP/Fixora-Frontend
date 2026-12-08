@@ -27,7 +27,11 @@ export type LoginResult =
   };
 
 interface MeResponse {
-  data: { user: { role: string } };
+  data: { user: { role: string; status?: string } };
+}
+
+export interface PasswordRecoveryResponse {
+  message?: string;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -37,7 +41,7 @@ export class AuthApi {
   private refreshRequest: Observable<Tokens> | null = null;
 
   login(email: string, password: string): Observable<LoginResult> {
-    return this.http.post<LoginResult>('/api/auth/login', { email, password }).pipe(
+    return this.http.post<LoginResult>('/api/auth/login', { email: email.trim(), password }).pipe(
       tap((result) => {
         // Un desafío adicional aún no es una sesión autenticada.
         if ('tokens' in result) {
@@ -91,5 +95,23 @@ export class AuthApi {
     return this.http
       .post('/api/auth/logout', { refreshToken })
       .pipe(finalize(() => this.session.clear()));
+  }
+
+  forgotPassword(email: string): Observable<PasswordRecoveryResponse> {
+    return this.http.post<PasswordRecoveryResponse>('/api/auth/forgot-password', {
+      email: email.trim(),
+    });
+  }
+
+  resetPassword(
+    email: string,
+    code: string,
+    newPassword: string,
+  ): Observable<PasswordRecoveryResponse> {
+    return this.http.post<PasswordRecoveryResponse>('/api/auth/reset-password', {
+      email: email.trim(),
+      code: code.trim(),
+      newPassword,
+    });
   }
 }

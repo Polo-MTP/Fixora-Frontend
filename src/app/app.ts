@@ -28,8 +28,8 @@ export class App {
 
   logout(): void {
     this.auth.logout().subscribe({
-      complete: () => void this.router.navigateByUrl('/login'),
-      error: () => void this.router.navigateByUrl('/login'),
+      complete: () => void this.router.navigateByUrl('/login', { replaceUrl: true }),
+      error: () => void this.router.navigateByUrl('/login', { replaceUrl: true }),
     });
   }
 
